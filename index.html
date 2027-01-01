@@ -25,14 +25,12 @@
     <!-- ==================== HALAMAN LOGIN & DAFTAR ==================== -->
     <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
         <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-5">
-            <!-- Brand -->
             <div class="text-center space-y-2">
                 <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center text-white font-bold text-2xl mx-auto shadow-md shadow-emerald-600/20">P</div>
                 <h1 class="text-xl font-bold text-slate-900">Pasundan<span class="text-emerald-600">SMS</span></h1>
                 <p class="text-xs text-slate-500">Masuk atau daftar untuk menerima SMS & mengelola pendapatan pribadi Anda.</p>
             </div>
 
-            <!-- Tombol Login / Daftar Cepat dengan Google -->
             <button type="button" id="btn-google-auth" onclick="handleGoogleLogin()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 flex items-center justify-center space-x-2.5 shadow-sm transition active:scale-[0.99]">
                 <svg class="w-5 h-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -49,16 +47,13 @@
                 <div class="flex-grow border-t border-slate-200"></div>
             </div>
 
-            <!-- Switcher Login / Daftar -->
             <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
                 <button onclick="switchAuthMode('login')" id="auth-tab-login" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-sm transition">Masuk</button>
                 <button onclick="switchAuthMode('register')" id="auth-tab-register" class="py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition">Daftar Akun</button>
             </div>
 
-            <!-- Error Alert -->
             <div id="auth-error" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl"></div>
 
-            <!-- Form Login -->
             <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
@@ -73,7 +68,6 @@
                 </button>
             </form>
 
-            <!-- Form Daftar -->
             <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Username</label>
@@ -94,10 +88,9 @@
         </div>
     </div>
 
-    <!-- ==================== DASHBOARD SHELL (SETELAH LOGIN) ==================== -->
+    <!-- ==================== DASHBOARD SHELL ==================== -->
     <div id="app-shell" class="hidden flex h-screen overflow-hidden">
         
-        <!-- SIDEBAR DRAWER -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col">
             <div class="flex items-center justify-between h-16 px-6 bg-slate-950 border-b border-slate-800">
                 <div class="flex items-center space-x-2.5">
@@ -107,7 +100,6 @@
                 <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white">✕</button>
             </div>
 
-            <!-- Revenue Card Pribadi -->
             <div class="p-4 m-4 rounded-xl bg-slate-800/80 border border-slate-700">
                 <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                     <span>Pendapatan Anda</span>
@@ -120,7 +112,6 @@
                 </button>
             </div>
 
-            <!-- Menu Navigasi Drawer -->
             <nav class="flex-1 px-3 space-y-1 overflow-y-auto">
                 <button onclick="switchTab('order')" id="nav-order" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-blue-600/15 text-blue-400 border border-blue-500/20">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
@@ -151,7 +142,6 @@
                 </button>
             </nav>
 
-            <!-- Status & Logout -->
             <div class="p-4 border-t border-slate-800 text-xs text-slate-500 space-y-3">
                 <div class="flex items-center justify-between">
                     <span>Status Gateway:</span>
@@ -166,10 +156,8 @@
             </div>
         </aside>
 
-        <!-- MAIN CONTENT -->
         <div class="flex-1 flex flex-col overflow-hidden">
             
-            <!-- TOP NAVBAR -->
             <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0">
                 <div class="flex items-center space-x-3">
                     <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
@@ -194,7 +182,6 @@
                 </div>
             </header>
 
-            <!-- SCROLLABLE MAIN AREA -->
             <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
 
                 <!-- ==================== TAB 1: AMBIL NOMOR ==================== -->
@@ -202,7 +189,6 @@
 
                     <div class="grid lg:grid-cols-12 gap-6">
                         
-                        <!-- KIRI: PANEL INPUT PREFIX / RANGE (7 Cols) -->
                         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
                             
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -218,7 +204,6 @@
                                 </div>
                             </div>
 
-                            <!-- Panel Mode: Range -->
                             <div id="panel-mode-range" class="space-y-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Masukkan Prefix / Range</label>
@@ -232,7 +217,7 @@
 
                                 <div class="relative">
                                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-mono font-bold text-lg">#</span>
-                                    <input type="text" id="range-input" value="22501XXX" oninput="onRangeChange()" placeholder="Contoh: 22501XXX atau 2347XXX" class="w-full pl-10 pr-36 py-3.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-lg font-semibold text-slate-800 tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition uppercase">
+                                    <input type="text" id="range-input" value="22501XXX" oninput="onRangeChange()" placeholder="Contoh: 22501XXX atau 393XXX" class="w-full pl-10 pr-36 py-3.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-lg font-semibold text-slate-800 tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition uppercase">
                                     <span id="range-rate-badge" class="absolute inset-y-0 right-3 my-auto h-fit px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
                                         +Rp 450 / SMS
                                     </span>
@@ -241,26 +226,23 @@
                                 <div id="preset-chips" class="flex flex-wrap items-center gap-2 text-xs"></div>
                             </div>
 
-                            <!-- Panel Mode: Cari -->
                             <div id="panel-mode-search" class="hidden space-y-3">
                                 <label class="text-xs font-bold uppercase tracking-wider text-slate-600 block">Cari Range / Negara / Layanan</label>
                                 <input type="text" id="search-access-input" placeholder="Ketik nama negara, layanan, atau prefix..." oninput="filterSearchAccess(this.value)" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <div id="search-results-presets" class="grid sm:grid-cols-2 gap-2 pt-1 max-h-48 overflow-y-auto"></div>
                             </div>
 
-                            <!-- Panel Mode: Access -->
                             <div id="panel-mode-access" class="hidden space-y-3">
                                 <div class="flex items-center justify-between">
-                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-600 block">Daftar Rute & Layanan Aktif</label>
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-600 block">Daftar Rute & Layanan Aktif (<span id="access-total-count">0</span>)</label>
                                     <button onclick="refreshAllCatalogs(true)" class="text-xs font-semibold text-blue-600 hover:underline">↻ Refresh</button>
                                 </div>
-                                <input type="text" id="access-filter-input" oninput="renderUnifiedAccessPanel()" placeholder="Filter negara, layanan, atau range..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <input type="text" id="access-filter-input" oninput="renderUnifiedAccessPanel()" placeholder="Filter negara, layanan, atau range (misal: 393)..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <div id="unified-access-container" class="space-y-2 max-h-52 overflow-y-auto pr-1">
                                     <div class="text-xs text-slate-400 py-4 text-center">Memuat daftar rute aktif...</div>
                                 </div>
                             </div>
 
-                            <!-- Opsi Format -->
                             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-5">
                                 <label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer">
                                     <input type="checkbox" id="opt-national" onchange="reRenderActiveNumbersFormat()" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
@@ -272,7 +254,6 @@
                                 </label>
                             </div>
 
-                            <!-- Action Bar -->
                             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div class="text-xs text-slate-500">
                                     <div class="font-semibold text-slate-700 flex items-center">
@@ -290,7 +271,6 @@
 
                         </div>
 
-                        <!-- KANAN: LAYANAN AKTIF TERPADU (5 Cols) -->
                         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -336,7 +316,7 @@
 
                     </div>
 
-                    <!-- TABEL NOMOR AKTIF PRIBADI & KOTAK MASUK SMS -->
+                    <!-- TABEL NOMOR AKTIF PRIBADI -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
@@ -572,7 +552,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
         <span id="toast-msg">Notifikasi</span>
     </div>
 
-    <!-- JAVASCRIPT MODULE + FIREBASE AUTH + FIRESTORE + ADMIN ROUTING SYNC -->
+    <!-- JAVASCRIPT MODULE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import {
@@ -584,7 +564,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             query, orderBy, limit, onSnapshot, runTransaction, increment
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-        // --- KONFIGURASI FIREBASE USER ---
         const firebaseConfig = {
             apiKey: "AIzaSyAQrFmuUhmN4DN2RXnkLA_Q__g8KRZoOHE",
             authDomain: "pasundansms.firebaseapp.com",
@@ -599,7 +578,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
         const db = getFirestore(app);
         const googleProvider = new GoogleAuthProvider();
 
-        // --- KONFIGURASI UPSTREAM INTERNAL ---
         const UPSTREAM_A = {
             base: 'https://api.2oo9.cloud/MXS47FLFX0U/tness/@public/api',
             key: 'MEE8RE4EMOI'
@@ -609,7 +587,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             key: 'ac25788f383c21299329f85d'
         };
 
-        // --- CONFIG ROUTING & RATE DARI ADMIN (REAL-TIME VIA FIRESTORE config/routing) ---
         let adminRoutingConfig = {
             globalTarget: 'auto',
             usdKurs: 16000,
@@ -620,13 +597,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
             ranges: {}
         };
 
-        // --- STATE USER & APLIKASI ---
         let currentUser = null;
-        let unsubUser = null;
-        let unsubAlloc = null;
-        let unsubHistory = null;
-        let unsubWithdraw = null;
-        let unsubRouting = null;
+        let unsubUser = null, unsubAlloc = null, unsubHistory = null, unsubWithdraw = null, unsubRouting = null;
 
         let currentTab = 'order';
         let totalRevenue = 0;
@@ -651,14 +623,14 @@ Authorization: Bearer YOUR_PARTNER_KEY
         let rawA_otps = [];
         let rawB_access = [];
         let rawB_radar = [];
+        let lastMkError = '';
 
         let pollTimer = null;
         let catalogsLoaded = false;
 
-        // ==================== AUTHENTICATION FLOW ====================
+        // ==================== AUTHENTICATION ====================
         onAuthStateChanged(auth, async (user) => {
             document.getElementById('auth-loading').classList.add('hidden');
-
             if (!user) {
                 currentUser = null;
                 cleanupUserSession();
@@ -702,7 +674,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             }
         }
 
-        // Subscribe Real-Time ke Settingan Admin (config/routing)
         function subscribeAdminRoutingConfig() {
             if (unsubRouting) unsubRouting();
             unsubRouting = onSnapshot(doc(db, 'config', 'routing'), (snap) => {
@@ -727,14 +698,11 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     renderPresets();
                     renderUnifiedAccessPanel();
 
-                    // Jika admin menyalakan/mematikan server, refresh katalog
                     if (prevA !== adminRoutingConfig.enable2oo9 || prevB !== adminRoutingConfig.enableMk) {
                         refreshAllCatalogs(false);
                     }
                 }
-            }, (err) => {
-                console.warn('Config routing fallback default:', err.message);
-            });
+            }, (err) => console.warn('Config routing fallback:', err.message));
         }
 
         function subscribeUserFirestore(uid) {
@@ -798,19 +766,12 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (unsubHistory) unsubHistory();
             if (unsubWithdraw) unsubWithdraw();
             if (unsubRouting) unsubRouting();
-
-            totalRevenue = 0;
-            totalHits = 0;
-            allocatedNumbers = [];
-            allOtpHistory = [];
-            withdrawHistory = [];
-            seenOtpIds.clear();
+            totalRevenue = 0; totalHits = 0; allocatedNumbers = []; allOtpHistory = []; withdrawHistory = []; seenOtpIds.clear();
             updateRevenueUI();
         }
 
         function switchAuthMode(mode) {
-            const errEl = document.getElementById('auth-error');
-            errEl.classList.add('hidden');
+            document.getElementById('auth-error').classList.add('hidden');
             if (mode === 'login') {
                 document.getElementById('form-login').classList.remove('hidden');
                 document.getElementById('form-register').classList.add('hidden');
@@ -831,22 +792,19 @@ Authorization: Bearer YOUR_PARTNER_KEY
         }
 
         async function handleGoogleLogin() {
-            const errEl = document.getElementById('auth-error');
-            errEl.classList.add('hidden');
+            document.getElementById('auth-error').classList.add('hidden');
             const btn = document.getElementById('btn-google-auth');
             const origHtml = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<span class="text-xs">Membuka Google Sign-In...</span>`;
-
             try {
                 const res = await signInWithPopup(auth, googleProvider);
                 await ensureUserDoc(res.user);
                 showToast('🎉 Berhasil masuk dengan Google!');
             } catch (err) {
                 let msg = err.message;
-                if (err.code === 'auth/popup-closed-by-user') msg = 'Jendela login Google ditutup sebelum selesai.';
-                else if (err.code === 'auth/unauthorized-domain') msg = 'Domain belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).';
-                else if (err.code === 'auth/operation-not-allowed') msg = 'Login Google belum diaktifkan di Firebase Console.';
+                if (err.code === 'auth/popup-closed-by-user') msg = 'Jendela login Google ditutup.';
+                else if (err.code === 'auth/unauthorized-domain') msg = 'Domain belum diizinkan di Firebase Console (Authorized domains).';
                 showAuthError(msg);
             } finally {
                 btn.disabled = false;
@@ -856,19 +814,14 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
         async function handleLogin(e) {
             e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const pass = document.getElementById('login-password').value;
             const btn = document.getElementById('btn-login');
-            btn.disabled = true;
-            btn.textContent = 'Memproses...';
-
+            btn.disabled = true; btn.textContent = 'Memproses...';
             try {
-                await signInWithEmailAndPassword(auth, email, pass);
+                await signInWithEmailAndPassword(auth, document.getElementById('login-email').value.trim(), document.getElementById('login-password').value);
             } catch (err) {
                 showAuthError('Login gagal: ' + (err.code === 'auth/invalid-credential' ? 'Email atau password salah.' : err.message));
             } finally {
-                btn.disabled = false;
-                btn.textContent = 'Masuk ke Dashboard';
+                btn.disabled = false; btn.textContent = 'Masuk ke Dashboard';
             }
         }
 
@@ -878,47 +831,33 @@ Authorization: Bearer YOUR_PARTNER_KEY
             const email = document.getElementById('reg-email').value.trim();
             const pass = document.getElementById('reg-password').value;
             const btn = document.getElementById('btn-register');
-            btn.disabled = true;
-            btn.textContent = 'Mendaftarkan...';
-
+            btn.disabled = true; btn.textContent = 'Mendaftarkan...';
             try {
                 const cred = await createUserWithEmailAndPassword(auth, email, pass);
                 await updateProfile(cred.user, { displayName: name });
-                await setDoc(doc(db, 'users', cred.user.uid), {
-                    name: name,
-                    email: email,
-                    revenue: 0,
-                    totalHits: 0,
-                    createdAtMs: Date.now()
-                });
+                await setDoc(doc(db, 'users', cred.user.uid), { name, email, revenue: 0, totalHits: 0, createdAtMs: Date.now() });
                 showToast('🎉 Akun berhasil dibuat!');
             } catch (err) {
-                let msg = err.message;
-                if (err.code === 'auth/email-already-in-use') msg = 'Email sudah terdaftar. Silakan masuk.';
-                else if (err.code === 'auth/weak-password') msg = 'Password minimal 6 karakter.';
-                showAuthError(msg);
+                showAuthError(err.code === 'auth/email-already-in-use' ? 'Email sudah terdaftar.' : err.message);
             } finally {
-                btn.disabled = false;
-                btn.textContent = 'Daftar Sekarang';
+                btn.disabled = false; btn.textContent = 'Daftar Sekarang';
             }
         }
 
-        async function handleLogout() {
-            await signOut(auth);
-            showToast('👋 Anda telah keluar.');
-        }
+        async function handleLogout() { await signOut(auth); showToast('👋 Anda telah keluar.'); }
 
-        // ==================== HELPER EXTRACTOR & PARSER WAKTU ====================
-        function extractArray(obj, keys = []) {
+        // ==================== HELPER EXTRACTOR (ANTI SALAH ARRAY) ====================
+        function extractRouteObjects(obj, keys = []) {
             if (!obj) return [];
-            if (Array.isArray(obj)) return obj;
-            for (const k of keys) if (Array.isArray(obj[k])) return obj[k];
+            const isValidList = (arr) => Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'object' && arr[0] !== null;
+            if (isValidList(obj)) return obj;
+            for (const k of keys) if (isValidList(obj[k])) return obj[k];
             if (obj.data && typeof obj.data === 'object') {
-                if (Array.isArray(obj.data)) return obj.data;
-                for (const k of keys) if (Array.isArray(obj.data[k])) return obj.data[k];
-                for (const val of Object.values(obj.data)) if (Array.isArray(val)) return val;
+                if (isValidList(obj.data)) return obj.data;
+                for (const k of keys) if (isValidList(obj.data[k])) return obj.data[k];
+                for (const val of Object.values(obj.data)) if (isValidList(val)) return val;
             }
-            for (const val of Object.values(obj)) if (Array.isArray(val)) return val;
+            for (const val of Object.values(obj)) if (isValidList(val)) return val;
             return [];
         }
 
@@ -967,9 +906,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return String(str || '').trim().toUpperCase().replace(/X+$/gi, '').replace(/[^0-9A-Z]/g, '');
         }
 
-        function formatRp(num) {
-            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
-        }
+        function formatRp(num) { return 'Rp ' + Math.round(num).toLocaleString('id-ID'); }
 
         function formatTime(val) {
             const ms = parseTimestampMs(val);
@@ -982,20 +919,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
             document.getElementById('header-revenue').textContent = formatRp(totalRevenue);
             document.getElementById('wd-available-revenue').textContent = formatRp(totalRevenue);
             document.getElementById('log-total-revenue').textContent = formatRp(totalRevenue);
-
             document.getElementById('sidebar-hits').textContent = `${totalHits} SMS`;
             document.getElementById('header-hits').textContent = totalHits;
         }
 
         function setGatewayOnline(ok) {
             const el = document.getElementById('gw-conn-badge');
-            if (ok) {
-                el.className = 'flex items-center text-emerald-400';
-                el.innerHTML = `<span class="w-2 h-2 bg-emerald-400 rounded-full mr-1.5 animate-pulse"></span> Online`;
-            } else {
-                el.className = 'flex items-center text-amber-400';
-                el.innerHTML = `<span class="w-2 h-2 bg-amber-400 rounded-full mr-1.5"></span> Terbatas`;
-            }
+            el.className = ok ? 'flex items-center text-emerald-400' : 'flex items-center text-amber-400';
+            el.innerHTML = ok
+                ? `<span class="w-2 h-2 bg-emerald-400 rounded-full mr-1.5 animate-pulse"></span> Online`
+                : `<span class="w-2 h-2 bg-amber-400 rounded-full mr-1.5"></span> Terbatas`;
         }
 
         // --- INTERNAL FETCH WRAPPERS ---
@@ -1015,8 +948,48 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return json;
         }
 
-        // --- LOAD & GABUNG KATALOG SESUAI POOL ADMIN ---
+        // --- AUTO-PAGINATE SEMUA HALAMAN ACCESS LIST UPSTREAM B (SAMPAI 300+ RUTE) ---
+        async function fetchAllMkAccessList() {
+            const allItems = [];
+            const seenRanges = new Set();
+            let limitToUse = 50;
+
+            for (let page = 0; page < 12; page++) {
+                const offset = page * limitToUse;
+                let json;
+                try {
+                    json = await fetchUpstreamB(`/access_list?limit=${limitToUse}&offset=${offset}`);
+                } catch (err) {
+                    if (page === 0 && limitToUse === 50) {
+                        limitToUse = 20;
+                        json = await fetchUpstreamB(`/access_list?limit=20&offset=0`);
+                    } else {
+                        throw err;
+                    }
+                }
+
+                const arr = extractRouteObjects(json, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
+                if (!arr || arr.length === 0) break;
+
+                let added = 0;
+                arr.forEach(item => {
+                    const rng = String(item.range || item.prefix || item.number_range || item.rid || item.pattern || '').trim().toUpperCase();
+                    const key = rng + '|' + (item.country || '') + '|' + (item.operator || '');
+                    if (rng && !seenRanges.has(key)) {
+                        seenRanges.add(key);
+                        allItems.push(item);
+                        added++;
+                    }
+                });
+
+                if (arr.length < limitToUse || added === 0) break;
+            }
+            return allItems;
+        }
+
+        // --- LOAD & GABUNG KATALOG ---
         async function refreshAllCatalogs(manual = false) {
+            lastMkError = '';
             const tasks = [];
 
             if (adminRoutingConfig.enable2oo9) {
@@ -1028,12 +1001,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
             }
 
             if (adminRoutingConfig.enableMk) {
-                tasks.push(fetchUpstreamB('/access_list?limit=30&offset=0').then(j => {
-                    rawB_access = extractArray(j, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
+                tasks.push(fetchAllMkAccessList().then(arr => {
+                    rawB_access = arr;
+                }).catch(err => {
+                    lastMkError = err.message || 'Gagal sinkronisasi rute';
+                    console.warn('Access list B err:', err);
                 }));
+
                 tasks.push(fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
-                    rawB_radar = extractArray(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
-                }));
+                    rawB_radar = extractRouteObjects(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
+                }).catch(() => {}));
             } else {
                 rawB_access = [];
                 rawB_radar = [];
@@ -1049,7 +1026,13 @@ Authorization: Bearer YOUR_PARTNER_KEY
             filterSearchAccess(document.getElementById('search-access-input')?.value || '');
             updateRouteMatchIndicator();
 
-            if (manual) showToast(`🔄 Katalog diperbarui (${Object.keys(unifiedServiceMap).length} layanan aktif).`);
+            if (manual) {
+                if (lastMkError && rawB_access.length === 0) {
+                    showToast(`⚠️ Sebagian rute gagal dimuat: ${lastMkError}`);
+                } else {
+                    showToast(`🔄 Katalog diperbarui (${unifiedRoutes.length} rute, ${Object.keys(unifiedServiceMap).length} layanan).`);
+                }
+            }
         }
 
         function extractServiceNames(item) {
@@ -1078,8 +1061,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 const clean = normalizeRangeKey(rawRange);
                 if (!clean) return;
                 if (!rIdx[clean]) rIdx[clean] = [];
-                if (!rIdx[clean].some(x => x.backend === backend && x.rawRange === rawRange)) {
-                    rIdx[clean].push({ backend, rawRange, info: metaInfo || '' });
+                if (!rIdx[clean].some(x => x.backend === backend && x.rawRange.toUpperCase() === rawRange.toUpperCase())) {
+                    rIdx[clean].push({ backend, rawRange: rawRange.toUpperCase(), info: metaInfo || '' });
                 }
             };
 
@@ -1087,8 +1070,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 if (!srvName || !rawRange || isRangeDisabledByAdmin(rawRange)) return;
                 const cleanName = srvName.trim();
                 if (!sMap[cleanName]) sMap[cleanName] = [];
-                if (!sMap[cleanName].some(x => x.range === rawRange)) {
-                    sMap[cleanName].push({ range: rawRange, backend, info: metaInfo || '' });
+                if (!sMap[cleanName].some(x => x.range.toUpperCase() === rawRange.toUpperCase())) {
+                    sMap[cleanName].push({ range: rawRange.toUpperCase(), backend, info: metaInfo || '' });
                 }
             };
 
@@ -1138,21 +1121,13 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 });
             }
 
-            // Tambahkan juga range manual dari admin jika belum ada di live list
             Object.values(adminRoutingConfig.ranges || {}).forEach(rule => {
                 if (!rule.range || rule.target === 'disabled') return;
                 const clean = normalizeRangeKey(rule.range);
                 if (!rIdx[clean]) {
                     const b = (rule.target === 'only_mk' || rule.target === 'priority_mk' || rule.source === 'MK') ? 'B' : 'A';
                     addRouteIndex(rule.range, b, rule.info || 'Rute Khusus');
-                    rList.push({
-                        range: rule.range,
-                        country: rule.info || 'Rute Tersedia',
-                        operator: '-',
-                        health: 'active',
-                        services: [],
-                        _backend: b
-                    });
+                    rList.push({ range: rule.range, country: rule.info || 'Rute Tersedia', operator: '-', health: 'active', services: [], _backend: b });
                 }
             });
 
@@ -1161,12 +1136,10 @@ Authorization: Bearer YOUR_PARTNER_KEY
             unifiedRoutes = rList;
         }
 
-        // --- CARI ATURAN ADMIN UNTUK RANGE TERTENTU ---
         function getAdminRuleForRange(rawInput) {
             const rules = adminRoutingConfig.ranges || {};
             const rawUpper = String(rawInput || '').trim().toUpperCase();
             if (!rawUpper) return null;
-
             if (rules[rawUpper]) return rules[rawUpper];
 
             const cleanIn = normalizeRangeKey(rawUpper);
@@ -1186,18 +1159,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return bestRule;
         }
 
-        // --- SMART ROUTING ENGINE (PATUH ATURAN ADMIN + ANTI BENTROK) ---
+        // --- SMART ROUTING ENGINE (PRIORITAS EXACT RANGE + ATURAN ADMIN) ---
         function resolveTargetBackends(userInput) {
             const rawUpper = userInput.trim().toUpperCase();
             const cleanInput = normalizeRangeKey(rawUpper);
             const adminRule = getAdminRuleForRange(rawUpper);
 
-            // 1. Cek jika range dinonaktifkan oleh Admin
             if (adminRule && adminRule.target === 'disabled') {
                 return { order: [], matchedRange: rawUpper, reason: 'disabled', adminRule };
             }
 
-            // 2. Tentukan target efektif (Prioritas aturan range -> Global Target Admin)
             const effectiveTarget = (adminRule && adminRule.target && adminRule.target !== 'auto')
                 ? adminRule.target
                 : (adminRoutingConfig.globalTarget || 'auto');
@@ -1207,7 +1178,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 (b === 'B' && adminRoutingConfig.enableMk)
             );
 
-            // Jika Admin mengunci server tertentu (anti bentrok)
             if (effectiveTarget === 'only_2oo9') {
                 return { order: filterEnabled(['A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-locked', adminRule };
             }
@@ -1221,7 +1191,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 return { order: filterEnabled(['B', 'A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-priority', adminRule };
             }
 
-            // 3. Mode AUTO (Smart Longest-Prefix)
+            // Mode AUTO:
+            // 1. Jika baru saja klik tag service
             if (selectedServiceName && unifiedServiceMap[selectedServiceName]) {
                 const matchFromService = unifiedServiceMap[selectedServiceName].find(
                     e => e.range.toUpperCase() === rawUpper || normalizeRangeKey(e.range) === cleanInput
@@ -1233,13 +1204,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 }
             }
 
+            // 2. Exact match pada routeIndex (cek exact rawRange dulu, terutama jika user mengetik 393XXX)
             if (routeIndex[cleanInput] && routeIndex[cleanInput].length > 0) {
-                const primaryEntry = routeIndex[cleanInput][0];
-                const primary = primaryEntry.backend;
+                const entries = routeIndex[cleanInput];
+                const exactEntry = entries.find(e => e.rawRange === rawUpper) || entries[0];
+                const primary = exactEntry.backend;
                 const secondary = primary === 'A' ? 'B' : 'A';
-                return { order: filterEnabled([primary, secondary]), matchedRange: primaryEntry.rawRange, reason: 'exact-prefix', adminRule };
+                return { order: filterEnabled([primary, secondary]), matchedRange: exactEntry.rawRange, reason: 'exact-prefix', adminRule };
             }
 
+            // 3. Longest-Prefix Match
             let bestMatchKey = '';
             let bestEntry = null;
             for (const key of Object.keys(routeIndex)) {
@@ -1257,6 +1231,10 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 return { order: filterEnabled([primary, secondary]), matchedRange: bestEntry.rawRange, reason: 'longest-prefix', adminRule };
             }
 
+            // 4. Fallback cerdas: jika adminRule ada info sumber MK, atau jika user pakai akhiran XXX panjang
+            if (adminRule && adminRule.source === 'MK') {
+                return { order: filterEnabled(['B', 'A']), matchedRange: rawUpper, reason: 'admin-source', adminRule };
+            }
             const preferB = rawUpper.includes('XXX') && cleanInput.length >= 6;
             return { order: filterEnabled(preferB ? ['B', 'A'] : ['A', 'B']), matchedRange: rawUpper, reason: 'smart-fallback', adminRule };
         }
@@ -1266,20 +1244,14 @@ Authorization: Bearer YOUR_PARTNER_KEY
             const el = document.getElementById('route-match-status');
             if (!raw) { el.textContent = 'Smart Auto-Routing Siap'; return; }
             const res = resolveTargetBackends(raw);
-            if (res.reason === 'disabled') {
-                el.textContent = 'Range Dinonaktifkan Sementara';
-            } else if (res.order.length === 0) {
-                el.textContent = 'Rute Sedang Pemeliharaan';
-            } else if (res.reason === 'exact-prefix' || res.reason === 'service-match' || res.reason === 'admin-locked') {
-                el.textContent = 'Rute Terverifikasi • Siap Dialokasikan';
-            } else if (res.reason === 'longest-prefix') {
-                el.textContent = `Prefix Cocok (${res.matchedRange}) • Auto-Route Aktif`;
-            } else {
-                el.textContent = 'Smart Auto-Routing & Failover Aktif';
-            }
+            if (res.reason === 'disabled') el.textContent = 'Range Dinonaktifkan Sementara';
+            else if (res.order.length === 0) el.textContent = 'Rute Sedang Pemeliharaan';
+            else if (res.reason === 'exact-prefix' || res.reason === 'service-match' || res.reason === 'admin-locked') el.textContent = 'Rute Terverifikasi • Siap Dialokasikan';
+            else if (res.reason === 'longest-prefix') el.textContent = `Prefix Cocok (${res.matchedRange}) • Auto-Route Aktif`;
+            else el.textContent = 'Smart Auto-Routing & Failover Aktif';
         }
 
-        // --- EKSEKUSI AMBIL NOMOR & SIMPAN PRIVAT KE FIRESTORE ---
+        // --- EKSEKUSI AMBIL NOMOR ---
         async function tryAllocateOnBackend(backend, rawInput, matchedRange) {
             if (backend === 'A') {
                 const rid = normalizeRangeKey(rawInput);
@@ -1342,14 +1314,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (!rawInput) { showToast('⚠️ Masukkan prefix atau range terlebih dahulu.'); return; }
 
             const plan = resolveTargetBackends(rawInput);
-            if (plan.reason === 'disabled') {
-                showToast('⚠️ Maaf, range ini sedang dinonaktifkan sementara.');
-                return;
-            }
-            if (plan.order.length === 0) {
-                showToast('⚠️ Rute layanan sedang dalam pemeliharaan. Coba beberapa saat lagi.');
-                return;
-            }
+            if (plan.reason === 'disabled') { showToast('⚠️ Maaf, range ini sedang dinonaktifkan sementara.'); return; }
+            if (plan.order.length === 0) { showToast('⚠️ Rute layanan sedang dalam pemeliharaan.'); return; }
 
             const btn = document.getElementById('btn-get-number');
             btn.disabled = true;
@@ -1357,7 +1323,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             btn.innerHTML = `<svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Mengalokasikan...`;
 
             let allocated = null;
-
             for (const backend of plan.order) {
                 try {
                     allocated = await tryAllocateOnBackend(backend, rawInput, plan.matchedRange);
@@ -1373,34 +1338,23 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 const nowMs = Date.now();
                 const publicId = `NUM-${nowMs.toString().slice(-5)}${Math.floor(Math.random() * 90 + 10)}`;
 
-                // Ambil rate user & modal asli ($) dari config admin
                 const actualUsdForItem = plan.adminRule && Number(plan.adminRule.actualUsd) > 0
                     ? Number(plan.adminRule.actualUsd)
                     : (allocated._backend === 'B' ? 0.0150 : Number(adminRoutingConfig.defaultActualUsd || 0.04));
 
                 const newItem = {
-                    publicId: publicId,
-                    createdAtMs: nowMs,
-                    time: formatTime(nowMs),
-                    range: rawInput.toUpperCase(),
-                    _backend: allocated._backend,
-                    _internalRef: allocated._internalRef || null,
-                    full_number: allocated.full_number,
-                    national_number: allocated.national_number,
-                    no_plus_number: allocated.no_plus_number,
-                    country: allocated.country,
-                    operator: allocated.operator,
-                    rate: currentRatePerSms,
-                    actualUsd: actualUsdForItem
+                    publicId, createdAtMs: nowMs, time: formatTime(nowMs), range: rawInput.toUpperCase(),
+                    _backend: allocated._backend, _internalRef: allocated._internalRef || null,
+                    full_number: allocated.full_number, national_number: allocated.national_number,
+                    no_plus_number: allocated.no_plus_number, country: allocated.country, operator: allocated.operator,
+                    rate: currentRatePerSms, actualUsd: actualUsdForItem
                 };
 
                 try {
                     await setDoc(doc(db, 'users', currentUser.uid, 'allocations', publicId), newItem);
-                    const displayNum = getFormattedNumber(newItem);
-                    showToast(`✅ Nomor pribadi diambil: ${displayNum} (${newItem.country})`);
+                    showToast(`✅ Nomor pribadi diambil: ${getFormattedNumber(newItem)} (${newItem.country})`);
                 } catch (err) {
-                    console.error(err);
-                    showToast('⚠️ Nomor diambil, namun gagal menyimpan ke Firestore: ' + err.message);
+                    showToast('⚠️ Gagal menyimpan ke Firestore: ' + err.message);
                 }
             } else {
                 showToast(`❌ Stok nomor habis untuk range ${rawInput.toUpperCase()}. Coba range lain.`);
@@ -1421,32 +1375,20 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 const credited = await runTransaction(db, async (tx) => {
                     const existing = await tx.get(otpRef);
                     if (existing.exists()) return false;
-
-                    tx.set(otpRef, {
-                        ...otpPayload,
-                        createdAtMs: Date.now()
-                    });
-                    tx.update(userRef, {
-                        revenue: increment(otpPayload.rate),
-                        totalHits: increment(1)
-                    });
+                    tx.set(otpRef, { ...otpPayload, createdAtMs: Date.now() });
+                    tx.update(userRef, { revenue: increment(otpPayload.rate), totalHits: increment(1) });
                     return true;
                 });
                 return credited;
             } catch (err) {
-                console.error('Firestore transaction error:', err);
                 seenOtpIds.delete(safeId);
                 return false;
             }
         }
 
-        // --- CEK OTP KHUSUS MILIK USER SAAT INI ---
         async function checkAllOtpsNow(manual = false) {
             if (!currentUser) return;
-            await Promise.allSettled([
-                pollBackendAOtps(),
-                pollBackendBOtps()
-            ]);
+            await Promise.allSettled([pollBackendAOtps(), pollBackendBOtps()]);
             if (manual) showToast('🔄 Data OTP pribadi disinkronkan.');
         }
 
@@ -1475,26 +1417,17 @@ Authorization: Bearer YOUR_PARTNER_KEY
                         if (ownerAlloc) {
                             const docId = 'A_' + (otp.otp_id || `${otpNum}_${otpTs}`);
                             const wasCredited = await creditOtpToFirestore(docId, {
-                                refId: ownerAlloc.publicId,
-                                range: ownerAlloc.range || '',
-                                _backend: 'A',
+                                refId: ownerAlloc.publicId, range: ownerAlloc.range || '', _backend: 'A',
                                 actualUsd: ownerAlloc.actualUsd || adminRoutingConfig.defaultActualUsd || 0.04,
-                                number: ownerAlloc.no_plus_number,
-                                message: otp.message || '',
-                                ts: otpTs || Date.now(),
-                                rate: ownerAlloc.rate || adminRoutingConfig.defaultUserRate || 450
+                                number: ownerAlloc.no_plus_number, message: otp.message || '',
+                                ts: otpTs || Date.now(), rate: ownerAlloc.rate || adminRoutingConfig.defaultUserRate || 450
                             });
                             if (wasCredited) newFound++;
                         }
                     }
-
-                    if (newFound > 0) {
-                        showToast(`📩 ${newFound} OTP baru masuk ke akun Anda! Pendapatan bertambah.`);
-                    }
+                    if (newFound > 0) showToast(`📩 ${newFound} OTP baru masuk ke akun Anda!`);
                 }
-            } catch (err) {
-                console.error(err);
-            }
+            } catch (err) {}
         }
 
         async function pollBackendBOtps() {
@@ -1509,7 +1442,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     body: JSON.stringify({ request_ids: reqIds })
                 });
 
-                const entries = extractArray(json, ['items', 'statuses', 'results', 'requests', 'data']);
+                const entries = extractRouteObjects(json, ['items', 'statuses', 'results', 'requests', 'data']);
                 let newFound = 0;
 
                 for (const entry of entries) {
@@ -1523,29 +1456,20 @@ Authorization: Bearer YOUR_PARTNER_KEY
                             const ts = resolveHitTimestamp(m, uid);
 
                             const wasCredited = await creditOtpToFirestore(uid, {
-                                refId: targetItem.publicId,
-                                range: targetItem.range || '',
-                                _backend: 'B',
+                                refId: targetItem.publicId, range: targetItem.range || '', _backend: 'B',
                                 actualUsd: targetItem.actualUsd || 0.015,
-                                number: targetItem.no_plus_number,
-                                message: msgText,
-                                ts: ts,
-                                rate: targetItem.rate || adminRoutingConfig.defaultUserRate || 450
+                                number: targetItem.no_plus_number, message: msgText,
+                                ts, rate: targetItem.rate || adminRoutingConfig.defaultUserRate || 450
                             });
                             if (wasCredited) newFound++;
                         }
                     }
                 }
-
-                if (newFound > 0) {
-                    showToast(`📩 ${newFound} OTP baru masuk ke akun Anda! Pendapatan bertambah.`);
-                }
-            } catch (err) {
-                console.error(err);
-            }
+                if (newFound > 0) showToast(`📩 ${newFound} OTP baru masuk ke akun Anda!`);
+            } catch (err) {}
         }
 
-        // --- KLIK SERVICE -> TAMPILKAN RANGE-NYA DI SLOT RANGE POPULER ---
+        // --- KLIK SERVICE -> TAMPILKAN RANGE DI SLOT RANGE POPULER ---
         function selectServiceTag(srvName) {
             const entries = unifiedServiceMap[srvName] || [];
             selectedServiceName = srvName;
@@ -1589,7 +1513,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 if (r.range && !topFromRoutes.includes(r.range)) topFromRoutes.push(r.range);
                 if (topFromRoutes.length >= 5) break;
             }
-            const defaultList = topFromRoutes.length > 0 ? topFromRoutes : ['22501XXX', '2347XXX', '237XXX', '855XXX', '447404XXX'];
+            const defaultList = topFromRoutes.length > 0 ? topFromRoutes : ['22501XXX', '2347XXX', '393XXX', '855XXX', '447404XXX'];
 
             container.innerHTML = `<span class="text-slate-400 font-medium">Range Populer:</span>` + defaultList.map(rng => {
                 const isCurrent = rng.toUpperCase() === currentVal;
@@ -1625,6 +1549,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
         function renderUnifiedAccessPanel() {
             const container = document.getElementById('unified-access-container');
+            const countEl = document.getElementById('access-total-count');
             const q = (document.getElementById('access-filter-input')?.value || '').toLowerCase();
 
             const filtered = unifiedRoutes.filter(r =>
@@ -1634,13 +1559,15 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 (r.services || []).some(s => s.toLowerCase().includes(q))
             );
 
+            if (countEl) countEl.textContent = filtered.length;
+
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Belum ada rute yang cocok.</div>`;
                 return;
             }
 
             container.innerHTML = '';
-            filtered.slice(0, 40).forEach(r => {
+            filtered.slice(0, 60).forEach(r => {
                 const rule = getAdminRuleForRange(r.range);
                 const rateRp = (rule && rule.userRp > 0) ? Number(rule.userRp) : Number(adminRoutingConfig.defaultUserRate || 450);
 
@@ -1670,17 +1597,13 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 tasks.push(fetchUpstreamA('/console').then(j => {
                     if (j.meta?.code === 200 && Array.isArray(j.data?.hits)) rawA_console = j.data.hits;
                 }));
-            } else {
-                rawA_console = [];
-            }
+            } else { rawA_console = []; }
 
             if (adminRoutingConfig.enableMk) {
                 tasks.push(fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
-                    rawB_radar = extractArray(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
+                    rawB_radar = extractRouteObjects(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
                 }));
-            } else {
-                rawB_radar = [];
-            }
+            } else { rawB_radar = []; }
 
             await Promise.allSettled(tasks);
 
@@ -1724,35 +1647,25 @@ Authorization: Bearer YOUR_PARTNER_KEY
         function renderUnifiedConsole() {
             const tbody = document.getElementById('console-tbody');
             const filterVal = (document.getElementById('console-filter')?.value || '').toLowerCase();
-
             const filtered = unifiedConsoleHits.filter(h =>
                 h.label.toLowerCase().includes(filterVal) ||
                 h.range.toLowerCase().includes(filterVal) ||
                 h.message.toLowerCase().includes(filterVal)
             );
-
             document.getElementById('console-count').textContent = `${filtered.length} hits`;
-
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada traffic global yang cocok.</td></tr>`;
                 return;
             }
-
             tbody.innerHTML = '';
             filtered.slice(0, 75).forEach(hit => {
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">${formatTime(hit.ts)}</td>
                         <td class="py-3 px-4 font-bold text-slate-800 text-xs">${escapeHtml(hit.label)}</td>
-                        <td class="py-3 px-4">
-                            <span class="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 font-mono text-xs font-bold rounded">${escapeHtml(hit.range)}</span>
-                        </td>
+                        <td class="py-3 px-4"><span class="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 font-mono text-xs font-bold rounded">${escapeHtml(hit.range)}</span></td>
                         <td class="py-3 px-4 font-mono text-xs text-slate-600 break-words max-w-md">${escapeHtml(hit.message)}</td>
-                        <td class="py-3 px-4 text-right">
-                            <button onclick="useRangeFromConsole('${escapeHtml(hit.range)}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg whitespace-nowrap">
-                                Pakai Range
-                            </button>
-                        </td>
+                        <td class="py-3 px-4 text-right"><button onclick="useRangeFromConsole('${escapeHtml(hit.range)}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg whitespace-nowrap">Pakai Range</button></td>
                     </tr>`;
             });
         }
@@ -1766,7 +1679,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             showToast(`🎯 Range ${rangeVal} dipilih dari Console!`);
         }
 
-        // --- FORMAT, HITUNG RATE ADMIN & RENDER TABEL ---
         function onRangeChange() {
             const val = document.getElementById('range-input').value.trim().toUpperCase();
             const rule = getAdminRuleForRange(val);
@@ -1793,27 +1705,19 @@ Authorization: Bearer YOUR_PARTNER_KEY
         function getFormattedNumber(item) {
             const isNational = document.getElementById('opt-national').checked;
             const isRemovePlus = document.getElementById('opt-remove-plus').checked;
-
             if (isNational) return item.national_number || item.no_plus_number;
             if (isRemovePlus) return item.no_plus_number || item.full_number.replace(/^\+/, '');
             return item.full_number;
         }
 
-        function reRenderActiveNumbersFormat() {
-            renderAllocatedNumbers();
-        }
+        function reRenderActiveNumbersFormat() { renderAllocatedNumbers(); }
 
         function renderAllocatedNumbers() {
             const tbody = document.getElementById('active-orders-tbody');
             document.getElementById('active-count').textContent = `${allocatedNumbers.length} Nomor`;
 
             if (allocatedNumbers.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
-                            Belum ada nomor yang diambil. Masukkan prefix/range di atas lalu klik <strong>Ambil Nomor</strong>.
-                        </td>
-                    </tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Belum ada nomor yang diambil. Masukkan prefix/range di atas lalu klik <strong>Ambil Nomor</strong>.</td></tr>`;
                 return;
             }
 
@@ -1825,55 +1729,24 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
                 let otpHtml = '';
                 if (!item.otps || item.otps.length === 0) {
-                    otpHtml = `
-                        <span class="inline-flex items-center text-xs text-amber-600 font-medium">
-                            <svg class="animate-spin -ml-1 mr-2 h-3.5 w-3.5 text-amber-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                            Menunggu SMS masuk...
-                        </span>`;
+                    otpHtml = `<span class="inline-flex items-center text-xs text-amber-600 font-medium"><svg class="animate-spin -ml-1 mr-2 h-3.5 w-3.5 text-amber-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>Menunggu SMS masuk...</span>`;
                 } else {
                     otpHtml = item.otps.map(o => {
                         const codeMatch = (o.message || '').match(/\b\d{4,8}\b/);
                         const copyVal = codeMatch ? codeMatch[0] : o.message;
-                        return `
-                        <div class="flex items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 mb-1.5 last:mb-0">
-                            <div>
-                                <div class="text-[10px] text-slate-400">${formatTime(o.ts || o.time)}</div>
-                                <div class="font-mono font-bold text-xs text-emerald-800 break-words">${escapeHtml(o.message)}</div>
-                            </div>
-                            <button onclick="copyText('${escapeHtml(copyVal)}')" class="text-xs text-blue-600 hover:underline font-semibold shrink-0">Copy</button>
-                        </div>`;
+                        return `<div class="flex items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 mb-1.5 last:mb-0"><div><div class="text-[10px] text-slate-400">${formatTime(o.ts || o.time)}</div><div class="font-mono font-bold text-xs text-emerald-800 break-words">${escapeHtml(o.message)}</div></div><button onclick="copyText('${escapeHtml(copyVal)}')" class="text-xs text-blue-600 hover:underline font-semibold shrink-0">Copy</button></div>`;
                     }).join('');
                 }
 
                 const earned = (item.otps ? item.otps.length : 0) * (item.rate || currentRatePerSms);
 
                 tr.innerHTML = `
-                    <td class="py-3.5 px-4">
-                        <div class="font-mono text-xs font-bold text-slate-700">${escapeHtml(item.publicId)}</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.time)} • ${escapeHtml(item.range)}</div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                        <div class="font-semibold text-slate-800 text-xs">${escapeHtml(item.country)}</div>
-                        <div class="text-[11px] text-slate-500">${escapeHtml(item.operator)}</div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                        <div class="flex items-center space-x-2">
-                            <span class="font-mono font-semibold text-slate-800">${displayPhone}</span>
-                            <button onclick="copyText('${displayPhone}')" class="p-1 text-slate-400 hover:text-blue-600" title="Salin Nomor">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                            </button>
-                        </div>
-                    </td>
+                    <td class="py-3.5 px-4"><div class="font-mono text-xs font-bold text-slate-700">${escapeHtml(item.publicId)}</div><div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.time)} • ${escapeHtml(item.range)}</div></td>
+                    <td class="py-3.5 px-4"><div class="font-semibold text-slate-800 text-xs">${escapeHtml(item.country)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.operator)}</div></td>
+                    <td class="py-3.5 px-4"><div class="flex items-center space-x-2"><span class="font-mono font-semibold text-slate-800">${displayPhone}</span><button onclick="copyText('${displayPhone}')" class="p-1 text-slate-400 hover:text-blue-600" title="Salin Nomor"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button></div></td>
                     <td class="py-3.5 px-4 min-w-[230px]">${otpHtml}</td>
-                    <td class="py-3.5 px-4">
-                        <span class="font-bold text-emerald-600">+${formatRp(earned)}</span>
-                        <div class="text-[11px] text-slate-400">${item.otps ? item.otps.length : 0} SMS</div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                        <button onclick="removeAllocated('${escapeHtml(item.docId)}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
-                            Hapus
-                        </button>
-                    </td>
+                    <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">+${formatRp(earned)}</span><div class="text-[11px] text-slate-400">${item.otps ? item.otps.length : 0} SMS</div></td>
+                    <td class="py-3.5 px-4 text-right"><button onclick="removeAllocated('${escapeHtml(item.docId)}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">Hapus</button></td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1897,33 +1770,21 @@ Authorization: Bearer YOUR_PARTNER_KEY
             }
             tbody.innerHTML = '';
             allOtpHistory.forEach(o => {
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 text-xs text-slate-500">${formatTime(o.ts)}</td>
-                        <td class="py-3 px-4 font-mono text-[11px] text-slate-500">${escapeHtml(o.refId)}</td>
-                        <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-800">${escapeHtml(o.number)}</td>
-                        <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-700">${escapeHtml(o.message)}</td>
-                        <td class="py-3 px-4 font-bold text-emerald-600">+${formatRp(o.rate)}</td>
-                    </tr>`;
+                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="py-3 px-4 text-xs text-slate-500">${formatTime(o.ts)}</td><td class="py-3 px-4 font-mono text-[11px] text-slate-500">${escapeHtml(o.refId)}</td><td class="py-3 px-4 font-mono text-xs font-semibold text-slate-800">${escapeHtml(o.number)}</td><td class="py-3 px-4 font-mono text-xs font-bold text-emerald-700">${escapeHtml(o.message)}</td><td class="py-3 px-4 font-bold text-emerald-600">+${formatRp(o.rate)}</td></tr>`;
             });
         }
 
-        // --- WITHDRAW KE FIRESTORE ---
         async function processWithdraw() {
             if (!currentUser) return;
             const amt = parseInt(document.getElementById('wd-amount').value);
             const acc = document.getElementById('wd-account').value.trim();
             const method = document.getElementById('wd-method').value;
-
             if (!acc) { showToast("⚠️ Masukkan nomor rekening / e-wallet tujuan."); return; }
             if (!amt || amt < 450) { showToast("⚠️ Minimal penarikan Rp 450."); return; }
 
             const btn = document.getElementById('btn-withdraw');
-            btn.disabled = true;
-            btn.textContent = 'Memproses...';
-
+            btn.disabled = true; btn.textContent = 'Memproses...';
             const userRef = doc(db, 'users', currentUser.uid);
-            const wdColRef = collection(db, 'users', currentUser.uid, 'withdrawals');
 
             try {
                 await runTransaction(db, async (tx) => {
@@ -1932,22 +1793,15 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     if (amt > currentBal) throw new Error('Pendapatan tidak mencukupi.');
                     tx.update(userRef, { revenue: increment(-amt) });
                 });
-
-                await addDoc(wdColRef, {
-                    method,
-                    account: acc,
-                    amount: amt,
-                    status: 'Diproses',
-                    createdAtMs: Date.now()
+                await addDoc(collection(db, 'users', currentUser.uid, 'withdrawals'), {
+                    method, account: acc, amount: amt, status: 'Diproses', createdAtMs: Date.now()
                 });
-
                 document.getElementById('wd-account').value = '';
                 showToast(`💸 Penarikan ${formatRp(amt)} ke ${acc} berhasil diajukan!`);
             } catch (err) {
                 showToast(`❌ ${err.message}`);
             } finally {
-                btn.disabled = false;
-                btn.textContent = 'Ajukan Penarikan Dana';
+                btn.disabled = false; btn.textContent = 'Ajukan Penarikan Dana';
             }
         }
 
@@ -1962,18 +1816,10 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 let stCls = 'bg-amber-100 text-amber-700';
                 if (w.status === 'Sukses') stCls = 'bg-emerald-100 text-emerald-700';
                 else if (w.status === 'Ditolak') stCls = 'bg-red-100 text-red-700';
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-4 text-slate-500">${formatTime(w.createdAtMs)}</td>
-                        <td class="py-2.5 px-4 font-medium text-slate-800">${escapeHtml(w.method)}<div class="text-[11px] text-slate-400">${escapeHtml(w.account)}</div></td>
-                        <td class="py-2.5 px-4 font-bold text-slate-800">${formatRp(w.amount)}</td>
-                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full font-semibold ${stCls}">${escapeHtml(w.status)}</span></td>
-                    </tr>`;
+                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 text-slate-500">${formatTime(w.createdAtMs)}</td><td class="py-2.5 px-4 font-medium text-slate-800">${escapeHtml(w.method)}<div class="text-[11px] text-slate-400">${escapeHtml(w.account)}</div></td><td class="py-2.5 px-4 font-bold text-slate-800">${formatRp(w.amount)}</td><td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full font-semibold ${stCls}">${escapeHtml(w.status)}</span></td></tr>`;
             });
         }
 
-        // --- AUTO POLLING 5 DETIK ---
         function startAutoPoll() {
             if (pollTimer) clearInterval(pollTimer);
             pollTimer = setInterval(() => {
@@ -1990,7 +1836,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             document.getElementById('stat-poll-status').className = active ? 'text-xs font-bold text-blue-600 mt-0.5' : 'text-xs font-bold text-slate-400 mt-0.5';
         }
 
-        // --- SUB-MODE & SEARCH ---
         function setInputMode(mode) {
             ['range', 'search', 'access'].forEach(m => {
                 document.getElementById(`panel-mode-${m}`).classList.add('hidden');
@@ -1998,7 +1843,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             });
             document.getElementById(`panel-mode-${mode}`).classList.remove('hidden');
             document.getElementById(`mode-${mode}`).className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-blue-600 shadow-sm transition';
-
             if (mode === 'access') renderUnifiedAccessPanel();
         }
 
@@ -2011,9 +1855,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             Object.entries(unifiedServiceMap).forEach(([srvName, entries]) => {
                 entries.forEach(e => list.push({ label: `${srvName}${e.info ? ' (' + e.info + ')' : ''}`, range: e.range }));
             });
-            unifiedRoutes.forEach(r => {
-                list.push({ label: `${r.country} (${r.operator})`, range: r.range });
-            });
+            unifiedRoutes.forEach(r => list.push({ label: `${r.country} (${r.operator})`, range: r.range }));
 
             const seen = new Set();
             const uniqueList = list.filter(item => {
@@ -2026,41 +1868,23 @@ Authorization: Bearer YOUR_PARTNER_KEY
             uniqueList.slice(0, 12).forEach(item => {
                 const btn = document.createElement('button');
                 btn.className = 'flex items-center justify-between p-2.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs transition text-left';
-                btn.onclick = () => {
-                    setPresetRange(item.range);
-                    setInputMode('range');
-                };
-                btn.innerHTML = `
-                    <div class="truncate pr-2">
-                        <div class="font-semibold text-slate-800 truncate">${escapeHtml(item.label)}</div>
-                        <div class="font-mono text-slate-500">${escapeHtml(item.range)}</div>
-                    </div>
-                    <span class="text-blue-600 font-bold shrink-0">Pilih →</span>
-                `;
+                btn.onclick = () => { setPresetRange(item.range); setInputMode('range'); };
+                btn.innerHTML = `<div class="truncate pr-2"><div class="font-semibold text-slate-800 truncate">${escapeHtml(item.label)}</div><div class="font-mono text-slate-500">${escapeHtml(item.range)}</div></div><span class="text-blue-600 font-bold shrink-0">Pilih →</span>`;
                 container.appendChild(btn);
             });
         }
 
-        // --- NAVIGASI DRAWER ---
         function switchTab(tabName) {
             currentTab = tabName;
             const tabs = ['order', 'console', 'history', 'withdraw', 'api'];
-            const titles = {
-                order: 'Ambil Nomor',
-                console: 'Global Live Console',
-                history: 'Success OTP & Log',
-                withdraw: 'Tarik Dana (Withdraw)',
-                api: 'API & Webhook'
-            };
+            const titles = { order: 'Ambil Nomor', console: 'Global Live Console', history: 'Success OTP & Log', withdraw: 'Tarik Dana (Withdraw)', api: 'API & Webhook' };
 
             tabs.forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
                 const navEl = document.getElementById(`nav-${t}`);
-                if (t === 'console') {
-                    navEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition';
-                } else {
-                    navEl.className = 'nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition';
-                }
+                navEl.className = (t === 'console')
+                    ? 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition'
+                    : 'nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition';
             });
 
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -2073,24 +1897,12 @@ Authorization: Bearer YOUR_PARTNER_KEY
             } else {
                 activeEl.className = 'nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-blue-600/15 text-blue-400 border border-blue-500/20';
             }
-
-            if (window.innerWidth < 768) {
-                document.getElementById('sidebar').classList.add('-translate-x-full');
-            }
+            if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
         }
 
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('-translate-x-full');
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]);
-        }
-
-        function copyText(text) {
-            navigator.clipboard.writeText(text);
-            showToast(`📋 Disalin: ${text}`);
-        }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+        function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]); }
+        function copyText(text) { navigator.clipboard.writeText(text); showToast(`📋 Disalin: ${text}`); }
 
         let toastTimer;
         function showToast(msg) {
@@ -2098,37 +1910,15 @@ Authorization: Bearer YOUR_PARTNER_KEY
             document.getElementById('toast-msg').textContent = msg;
             toast.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3500);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
         }
 
         Object.assign(window, {
-            switchAuthMode,
-            handleGoogleLogin,
-            handleLogin,
-            handleRegister,
-            handleLogout,
-            toggleSidebar,
-            switchTab,
-            setInputMode,
-            toggleAutoPoll,
-            onRangeChange,
-            setPresetRange,
-            filterSearchAccess,
-            renderUnifiedAccessPanel,
-            refreshAllCatalogs,
-            reRenderActiveNumbersFormat,
-            getNumberSmart,
-            checkAllOtpsNow,
-            removeAllocated,
-            fetchUnifiedConsole,
-            renderUnifiedConsole,
-            useRangeFromConsole,
-            selectServiceTag,
-            clearSelectedService,
-            processWithdraw,
-            copyText
+            switchAuthMode, handleGoogleLogin, handleLogin, handleRegister, handleLogout,
+            toggleSidebar, switchTab, setInputMode, toggleAutoPoll, onRangeChange, setPresetRange,
+            filterSearchAccess, renderUnifiedAccessPanel, refreshAllCatalogs, reRenderActiveNumbersFormat,
+            getNumberSmart, checkAllOtpsNow, removeAllocated, fetchUnifiedConsole, renderUnifiedConsole,
+            useRangeFromConsole, selectServiceTag, clearSelectedService, processWithdraw, copyText
         });
     </script>
 </body>
