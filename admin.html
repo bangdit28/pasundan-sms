@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - PasundanSMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+    <!-- LOADING -->
+    <div id="admin-loading" class="fixed inset-0 z-50 bg-slate-100 flex flex-col items-center justify-center">
+        <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-3"></div>
+        <p class="text-xs font-semibold text-slate-500">Memuat Admin Panel...</p>
+    </div>
+
+    <!-- LOGIN ADMIN -->
+    <div id="admin-auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-900">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5">
+            <div class="text-center space-y-1.5">
+                <span class="px-2.5 py-1 bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-full uppercase tracking-wider">Administrator</span>
+                <h1 class="text-xl font-extrabold text-slate-900 pt-1">Pasundan<span class="text-indigo-600">Admin</span></h1>
+                <p class="text-xs text-slate-500">Masuk dengan akun Admin untuk mengelola withdraw, rate range, dan routing server.</p>
+            </div>
+
+            <div id="admin-auth-error" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl"></div>
+
+            <button type="button" onclick="adminGoogleLogin()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 flex items-center justify-center space-x-2 shadow-sm transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Masuk Admin dengan Google</span>
+            </button>
+
+            <div class="relative flex items-center py-1">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="flex-shrink mx-3 text-[11px] font-semibold uppercase text-slate-400">atau email</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <form onsubmit="adminEmailLogin(event)" class="space-y-3">
+                <input type="email" id="adm-email" required placeholder="Email Admin" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <input type="password" id="adm-password" required placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition">
+                    Masuk ke Admin Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ACCESS DENIED SCREEN -->
+    <div id="admin-denied-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
+        <div class="max-w-md w-full bg-white rounded-2xl border border-red-200 p-6 text-center space-y-4 shadow-lg">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto font-bold text-xl">!</div>
+            <h2 class="font-bold text-lg text-slate-900">Akses Ditolak</h2>
+            <p class="text-xs text-slate-600">Email <strong id="denied-email"></strong> tidak terdaftar sebagai Admin di konfigurasi <code class="bg-slate-100 px-1 rounded">ADMIN_EMAILS</code>.</p>
+            <button onclick="adminLogout()" class="px-5 py-2.5 bg-slate-800 text-white text-xs font-semibold rounded-xl">Keluar</button>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD SHELL -->
+    <div id="admin-shell" class="hidden flex h-screen overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-950 text-slate-300 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col">
+            <div class="flex items-center justify-between h-16 px-6 border-b border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">A</div>
+                    <span class="font-bold text-lg text-white tracking-tight">Pasundan<span class="text-indigo-400">Admin</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="p-4 m-4 rounded-xl bg-indigo-950/60 border border-indigo-500/30">
+                <div class="text-[11px] text-indigo-300 mb-1">Net Profit Admin</div>
+                <div id="sb-profit" class="text-xl font-extrabold text-white">Rp 0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Pending WD: <strong id="sb-pending-wd" class="text-amber-400">0</strong></div>
+            </div>
+
+            <nav class="flex-1 px-3 space-y-1 overflow-y-auto">
+                <button onclick="switchTab('overview')" id="nav-overview" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    <span>Ringkasan & Profit</span>
+                </button>
+
+                <button onclick="switchTab('withdraws')" id="nav-withdraws" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span>Proses Withdraw</span>
+                    </div>
+                    <span id="badge-wd-count" class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/20 text-amber-400 rounded">0</span>
+                </button>
+
+                <button onclick="switchTab('routing')" id="nav-routing" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    <span>Rate Range & Target</span>
+                </button>
+
+                <button onclick="switchTab('users')" id="nav-users" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span>Semua User & SMS</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800 space-y-2">
+                <button onclick="loadAllAdminData(true)" class="w-full py-2 px-3 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 rounded-lg text-xs font-semibold transition">
+                    ↻ Sync Data Firebase
+                </button>
+                <button onclick="adminLogout()" class="w-full py-2 px-3 bg-slate-900 hover:bg-red-600/20 hover:text-red-400 text-slate-400 rounded-lg text-xs font-semibold transition text-left">
+                    Keluar (Logout)
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0">
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <h1 id="page-title" class="text-lg font-bold text-slate-800">Ringkasan & Profit</h1>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <span id="admin-email-badge" class="hidden sm:inline text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200">admin</span>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- WARNING JIKA ADMIN_EMAILS MASIH KOSONG -->
+                <div id="admin-security-warn" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-xs">
+                    <strong>Mode Uji Coba:</strong> Array <code>ADMIN_EMAILS</code> di kode HTML masih kosong sehingga akun mana pun bisa masuk ke halaman ini. Setelah tes selesai, isi email Anda di variabel <code>ADMIN_EMAILS</code>.
+                </div>
+
+                <!-- ==================== TAB 1: OVERVIEW & PROFIT ==================== -->
+                <div id="tab-overview" class="space-y-6">
+                    <!-- 4 KPI CARDS -->
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500">Total SMS Masuk (Global)</div>
+                            <div id="kpi-total-sms" class="text-2xl font-extrabold text-slate-900 mt-1">0 SMS</div>
+                            <div id="kpi-total-users" class="text-[11px] text-slate-400 mt-1">Dari 0 user terdaftar</div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500">Revenue Asli (Gross Upstream)</div>
+                            <div id="kpi-gross-rev" class="text-2xl font-extrabold text-blue-600 mt-1">Rp 0</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Berdasarkan rate asli 2oo9 & MK</div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500">Total Hak User (Payout)</div>
+                            <div id="kpi-user-rev" class="text-2xl font-extrabold text-amber-600 mt-1">Rp 0</div>
+                            <div id="kpi-user-unpaid" class="text-[11px] text-slate-400 mt-1">Sisa saldo user: Rp 0</div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-5 rounded-2xl shadow-md text-white">
+                            <div class="text-xs font-semibold text-emerald-100">Net Profit Admin</div>
+                            <div id="kpi-admin-profit" class="text-2xl font-extrabold mt-1">Rp 0</div>
+                            <div id="kpi-profit-margin" class="text-[11px] text-emerald-100 mt-1">Margin: 0%</div>
+                        </div>
+                    </div>
+
+                    <!-- Withdraw Pending Cepat + Breakdown Per Server -->
+                    <div class="grid lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                                <h2 class="font-bold text-sm text-slate-800">Antrean Withdraw Terbaru</h2>
+                                <button onclick="switchTab('withdraws')" class="text-xs font-bold text-indigo-600 hover:underline">Kelola Semua →</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                                            <th class="py-2.5 px-4">User</th>
+                                            <th class="py-2.5 px-4">Tujuan</th>
+                                            <th class="py-2.5 px-4">Nominal</th>
+                                            <th class="py-2.5 px-4 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ov-wd-tbody" class="divide-y divide-slate-100">
+                                        <tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada withdraw pending.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                            <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Ringkasan Performa Upstream</h2>
+                            <div class="space-y-3 text-xs">
+                                <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl flex justify-between items-center">
+                                    <div>
+                                        <div class="font-bold text-blue-900">Server 2oo9 Cloud</div>
+                                        <div id="ov-s1-hits" class="text-blue-700">0 SMS tercatat</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="ov-s1-gross" class="font-bold text-blue-900">Rp 0</div>
+                                        <div class="text-[10px] text-blue-600">Est. Gross</div>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-purple-50 border border-purple-100 rounded-xl flex justify-between items-center">
+                                    <div>
+                                        <div class="font-bold text-purple-900">Server MK Network v3</div>
+                                        <div id="ov-s2-hits" class="text-purple-700">0 SMS tercatat</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="ov-s2-gross" class="font-bold text-purple-900">Rp 0</div>
+                                        <div class="text-[10px] text-purple-600">Est. Gross</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 2: PROSES WITHDRAW ==================== -->
+                <div id="tab-withdraws" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-bold text-base text-slate-800">Manajemen Penarikan Dana (Withdraw)</h2>
+                                <p class="text-xs text-slate-500">Setujui jika transfer sudah dikirim, atau Tolak untuk mengembalikan saldo ke akun user.</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <select id="wd-filter-status" onchange="renderAdminWithdraws()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold">
+                                    <option value="all">Semua Status</option>
+                                    <option value="Diproses" selected>Diproses (Pending)</option>
+                                    <option value="Sukses">Sukses</option>
+                                    <option value="Ditolak">Ditolak (Refund)</option>
+                                </select>
+                                <button onclick="loadAllAdminData(true)" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold">↻ Refresh</button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                                        <th class="py-3 px-4">Waktu</th>
+                                        <th class="py-3 px-4">User</th>
+                                        <th class="py-3 px-4">Metode & Rekening</th>
+                                        <th class="py-3 px-4">Nominal</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-right">Aksi Admin</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adm-wd-tbody" class="divide-y divide-slate-100">
+                                    <tr><td colspan="6" class="py-8 text-center text-slate-400">Memuat data withdraw...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 3: RATE PER RANGE & TARGET ROUTING ==================== -->
+                <div id="tab-routing" class="hidden space-y-6">
+
+                    <!-- Pengaturan Global Target & Kurs -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 class="font-bold text-base text-slate-800">Pengaturan Server Pool & Target Ambil Nomor</h2>
+                                <p class="text-xs text-slate-500">Atur prioritas server supaya tidak bentrok saat user mengambil nomor, serta siapkan slot untuk API server baru.</p>
+                            </div>
+                            <button onclick="saveGlobalRoutingConfig()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                                💾 Simpan Pengaturan ke Firebase
+                            </button>
+                        </div>
+
+                        <div class="grid md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Target Default Ambil Nomor</label>
+                                <select id="cfg-global-target" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold">
+                                    <option value="auto">Auto (Smart Longest-Prefix)</option>
+                                    <option value="priority_2oo9">Prioritas 2oo9 → Failover MK</option>
+                                    <option value="priority_mk">Prioritas MK → Failover 2oo9</option>
+                                    <option value="only_2oo9">Khusus 2oo9 Saja (Anti Bentrok)</option>
+                                    <option value="only_mk">Khusus MK Saja (Anti Bentrok)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kurs USD → IDR (Untuk Rate MK)</label>
+                                <input type="number" id="cfg-usd-idr" value="16000" onchange="recalcAllRangeProfits()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Default Modal Asli 2oo9 (Rp)</label>
+                                <input type="number" id="cfg-default-actual-s1" value="650" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Default Revenue User (Rp)</label>
+                                <input type="number" id="cfg-default-user-rate" value="450" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <!-- Status Aktif / Nonaktif API Server Pool -->
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="text-xs font-bold text-slate-700 mb-2">Status Pool API Server:</div>
+                            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                                <label class="flex items-center justify-between p-3 bg-blue-50/70 border border-blue-200 rounded-xl cursor-pointer">
+                                    <div>
+                                        <div class="font-bold text-blue-900">API 1: 2oo9 Cloud</div>
+                                        <div class="text-[11px] text-blue-600">Prefix RID tanpa XXX</div>
+                                    </div>
+                                    <input type="checkbox" id="srv-enable-2oo9" checked class="w-4 h-4 text-blue-600 rounded">
+                                </label>
+
+                                <label class="flex items-center justify-between p-3 bg-purple-50/70 border border-purple-200 rounded-xl cursor-pointer">
+                                    <div>
+                                        <div class="font-bold text-purple-900">API 2: MK Network v3</div>
+                                        <div class="text-[11px] text-purple-600">Range dengan XXX</div>
+                                    </div>
+                                    <input type="checkbox" id="srv-enable-mk" checked class="w-4 h-4 text-purple-600 rounded">
+                                </label>
+
+                                <div class="flex items-center justify-between p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl">
+                                    <div>
+                                        <div class="font-bold text-slate-600">Slot API Server 3+</div>
+                                        <div class="text-[11px] text-slate-400">Siap ditambah nanti</div>
+                                    </div>
+                                    <span class="px-2 py-0.5 bg-slate-200 text-slate-600 rounded text-[10px] font-bold">Standby</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tambah / Edit Range Manual -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-sm text-slate-800">Tambah / Override Range Manual</h3>
+                        <div class="grid sm:grid-cols-5 gap-3">
+                            <input type="text" id="new-rng-prefix" placeholder="Range (misal: 2347XXX)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg font-mono text-xs uppercase">
+                            <input type="number" id="new-rng-actual" placeholder="Rev. Asli (Rp)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                            <input type="number" id="new-rng-user" placeholder="Rev. User (Rp)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                            <select id="new-rng-target" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                <option value="auto">Target: Auto</option>
+                                <option value="only_2oo9">Khusus 2oo9</option>
+                                <option value="only_mk">Khusus MK</option>
+                                <option value="priority_2oo9">Prioritas 2oo9</option>
+                                <option value="priority_mk">Prioritas MK</option>
+                                <option value="disabled">Nonaktif</option>
+                            </select>
+                            <button onclick="addManualRangeRule()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg">+ Tambah / Update</button>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Revenue Asli & Edit Revenue per Range -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-bold text-base text-slate-800">Daftar Revenue Asli, Profit & Target per Range</h2>
+                                <p class="text-xs text-slate-500">Edit langsung Revenue Asli, Revenue untuk User, atau Target Server pada masing-masing range lalu simpan.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="range-table-filter" oninput="renderRangeTable()" placeholder="Cari range / negara..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                <button onclick="syncLiveRangesFromUpstreams()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">
+                                    ↻ Tarik Range Live (2oo9 + MK)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+                                        <th class="py-3 px-4">Range & Info</th>
+                                        <th class="py-3 px-4">Server Asal</th>
+                                        <th class="py-3 px-4">Rev. Asli Upstream (Rp)</th>
+                                        <th class="py-3 px-4">Rev. untuk User (Rp)</th>
+                                        <th class="py-3 px-4">Profit Admin / SMS</th>
+                                        <th class="py-3 px-4">Target Saat Ambil Nomor</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="range-rules-tbody" class="divide-y divide-slate-100">
+                                    <tr><td colspan="7" class="py-8 text-center text-slate-400">Klik "Tarik Range Live" atau muat dari Firebase...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ==================== TAB 4: SEMUA USER & LOG SMS GLOBAL ==================== -->
+                <div id="tab-users" class="hidden space-y-6">
+                    <!-- Daftar User -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="font-bold text-base text-slate-800">Daftar Semua User Terdaftar</h2>
+                            <span id="users-count-badge" class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">0 User</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+                                        <th class="py-3 px-4">Nama / Email</th>
+                                        <th class="py-3 px-4">Total SMS</th>
+                                        <th class="py-3 px-4">Saldo User Saat Ini</th>
+                                        <th class="py-3 px-4 text-right">Aksi Saldo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adm-users-tbody" class="divide-y divide-slate-100">
+                                    <tr><td colspan="4" class="py-6 text-center text-slate-400">Memuat data user...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Log SMS Global Semua User -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="font-bold text-base text-slate-800">Log SMS Masuk Keseluruhan (Semua User)</h2>
+                            <span id="global-sms-count" class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">0 SMS</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+                                        <th class="py-3 px-4">Waktu</th>
+                                        <th class="py-3 px-4">User</th>
+                                        <th class="py-3 px-4">Nomor & Pesan</th>
+                                        <th class="py-3 px-4">Rev. Asli</th>
+                                        <th class="py-3 px-4">Hak User</th>
+                                        <th class="py-3 px-4">Profit Admin</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adm-global-sms-tbody" class="divide-y divide-slate-100">
+                                    <tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada SMS masuk dari user mana pun.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium max-w-sm">
+        <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, orderBy, limit, runTransaction, increment
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        // ============================================================
+        // KONFIGURASI ADMIN (ISI EMAIL ADMIN ANDA DI SINI NANTI)
+        // Contoh: const ADMIN_EMAILS = ['emailanda@gmail.com'];
+        // Jika dibiarkan [], semua akun yang login bisa masuk untuk tes.
+        // ============================================================
+        const ADMIN_EMAILS = [];
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQrFmuUhmN4DN2RXnkLA_Q__g8KRZoOHE",
+            authDomain: "pasundansms.firebaseapp.com",
+            projectId: "pasundansms",
+            storageBucket: "pasundansms.firebasestorage.app",
+            messagingSenderId: "534501884627",
+            appId: "1:534501884627:web:a3378994d0dd504bc5ca26"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        const UPSTREAM_A = { base: 'https://api.2oo9.cloud/MXS47FLFX0U/tness/@public/api', key: 'MEE8RE4EMOI' };
+        const UPSTREAM_B = { base: 'https://v1mknetwork.com/api/v3/public', key: 'ac25788f383c21299329f85d' };
+
+        // State Admin
+        let allUsers = [];
+        let allWithdraws = [];
+        let allGlobalOtps = [];
+        let allGlobalAllocs = [];
+        let rangeRules = {}; // { "2347XXX": { range, cleanKey, source, info, actualUsd, actualRp, userRp, target } }
+
+        // ==================== AUTH ADMIN ====================
+        onAuthStateChanged(auth, async (user) => {
+            document.getElementById('admin-loading').classList.add('hidden');
+            if (!user) {
+                document.getElementById('admin-shell').classList.add('hidden');
+                document.getElementById('admin-denied-screen').classList.add('hidden');
+                document.getElementById('admin-auth-screen').classList.remove('hidden');
+                return;
+            }
+
+            const emailLower = (user.email || '').toLowerCase();
+            if (ADMIN_EMAILS.length > 0 && !ADMIN_EMAILS.map(e => e.toLowerCase()).includes(emailLower)) {
+                document.getElementById('admin-auth-screen').classList.add('hidden');
+                document.getElementById('admin-shell').classList.add('hidden');
+                document.getElementById('denied-email').textContent = user.email;
+                document.getElementById('admin-denied-screen').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('admin-auth-screen').classList.add('hidden');
+            document.getElementById('admin-denied-screen').classList.add('hidden');
+            document.getElementById('admin-shell').classList.remove('hidden');
+            document.getElementById('admin-email-badge').textContent = user.email || 'Admin';
+
+            if (ADMIN_EMAILS.length === 0) {
+                document.getElementById('admin-security-warn').classList.remove('hidden');
+            }
+
+            await loadRoutingConfigFromFirebase();
+            await syncLiveRangesFromUpstreams(false);
+            await loadAllAdminData(false);
+        });
+
+        async function adminGoogleLogin() {
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (err) {
+                showAuthErr(err.message);
+            }
+        }
+
+        async function adminEmailLogin(e) {
+            e.preventDefault();
+            try {
+                await signInWithEmailAndPassword(auth, document.getElementById('adm-email').value.trim(), document.getElementById('adm-password').value);
+            } catch (err) {
+                showAuthErr(err.message);
+            }
+        }
+
+        function showAuthErr(msg) {
+            const el = document.getElementById('admin-auth-error');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        async function adminLogout() {
+            await signOut(auth);
+        }
+
+        // ==================== LOAD SEMUA DATA USER, OTP, WITHDRAW ====================
+        async function loadAllAdminData(manual = false) {
+            try {
+                const usersSnap = await getDocs(collection(db, 'users'));
+                allUsers = [];
+                allWithdraws = [];
+                allGlobalOtps = [];
+                allGlobalAllocs = [];
+
+                await Promise.all(usersSnap.docs.map(async (uDoc) => {
+                    const uData = uDoc.data();
+                    const uid = uDoc.id;
+                    allUsers.push({ uid, ...uData });
+
+                    // Ambil Withdraws user ini
+                    const wdSnap = await getDocs(collection(db, 'users', uid, 'withdrawals'));
+                    wdSnap.forEach(w => {
+                        allWithdraws.push({
+                            uid,
+                            userName: uData.name || uData.email,
+                            userEmail: uData.email,
+                            wdId: w.id,
+                            ...w.data()
+                        });
+                    });
+
+                    // Ambil Allocations user ini (untuk mengetahui asal server/range)
+                    const allocSnap = await getDocs(collection(db, 'users', uid, 'allocations'));
+                    const allocMap = {};
+                    allocSnap.forEach(a => {
+                        const ad = a.data();
+                        allocMap[ad.publicId] = ad;
+                        allGlobalAllocs.push({ uid, ...ad });
+                    });
+
+                    // Ambil OTP History user ini
+                    const otpSnap = await getDocs(query(collection(db, 'users', uid, 'otp_history'), orderBy('ts', 'desc'), limit(100)));
+                    otpSnap.forEach(o => {
+                        const od = o.data();
+                        const linkedAlloc = allocMap[od.refId] || {};
+                        const rangeStr = od.range || linkedAlloc.range || '';
+                        const backend = od._backend || linkedAlloc._backend || (rangeStr.includes('XXX') ? 'B' : 'A');
+
+                        // Hitung revenue asli berdasarkan aturan range atau default
+                        const actualRp = resolveActualRateRp(rangeStr, backend);
+                        const userRp = Number(od.rate || 450);
+
+                        allGlobalOtps.push({
+                            uid,
+                            userName: uData.name || uData.email,
+                            backend,
+                            range: rangeStr,
+                            actualRp,
+                            userRp,
+                            profitRp: actualRp - userRp,
+                            ...od
+                        });
+                    });
+                }));
+
+                allWithdraws.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                allGlobalOtps.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+                renderOverviewKPIs();
+                renderAdminWithdraws();
+                renderUsersTable();
+                renderGlobalSmsTable();
+
+                if (manual) showToast('🔄 Seluruh data user, withdraw & profit diperbarui.');
+            } catch (err) {
+                console.error(err);
+                showToast('❌ Gagal memuat data Firestore: ' + err.message);
+            }
+        }
+
+        function resolveActualRateRp(rangeStr, backend) {
+            const key = normalizeRangeKey(rangeStr);
+            const matchedRule = Object.values(rangeRules).find(r => r.cleanKey === key || r.range.toUpperCase() === (rangeStr || '').toUpperCase());
+            if (matchedRule && matchedRule.actualRp > 0) return Number(matchedRule.actualRp);
+
+            if (backend === 'B') {
+                const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
+                return Math.round(0.015 * usdKurs);
+            }
+            return Number(document.getElementById('cfg-default-actual-s1').value || 650);
+        }
+
+        function renderOverviewKPIs() {
+            const totalSms = allGlobalOtps.length || allUsers.reduce((acc, u) => acc + Number(u.totalHits || 0), 0);
+            const grossRev = allGlobalOtps.reduce((acc, o) => acc + o.actualRp, 0);
+            const userPayout = allGlobalOtps.reduce((acc, o) => acc + o.userRp, 0);
+            const netProfit = grossRev - userPayout;
+            const unpaidUserBal = allUsers.reduce((acc, u) => acc + Number(u.revenue || 0), 0);
+            const marginPct = grossRev > 0 ? ((netProfit / grossRev) * 100).toFixed(1) : '0';
+
+            const pendingWd = allWithdraws.filter(w => w.status === 'Diproses');
+
+            document.getElementById('kpi-total-sms').textContent = `${totalSms.toLocaleString('id-ID')} SMS`;
+            document.getElementById('kpi-total-users').textContent = `Dari ${allUsers.length} user terdaftar`;
+            document.getElementById('kpi-gross-rev').textContent = formatRp(grossRev);
+            document.getElementById('kpi-user-rev').textContent = formatRp(userPayout);
+            document.getElementById('kpi-user-unpaid').textContent = `Sisa saldo user: ${formatRp(unpaidUserBal)}`;
+            document.getElementById('kpi-admin-profit').textContent = formatRp(netProfit);
+            document.getElementById('kpi-profit-margin').textContent = `Margin: ${marginPct}%`;
+
+            document.getElementById('sb-profit').textContent = formatRp(netProfit);
+            document.getElementById('sb-pending-wd').textContent = pendingWd.length;
+            document.getElementById('badge-wd-count').textContent = pendingWd.length;
+
+            // Per Server Stats
+            const s1Otps = allGlobalOtps.filter(o => o.backend === 'A');
+            const s2Otps = allGlobalOtps.filter(o => o.backend === 'B');
+            document.getElementById('ov-s1-hits').textContent = `${s1Otps.length} SMS tercatat`;
+            document.getElementById('ov-s1-gross').textContent = formatRp(s1Otps.reduce((a, b) => a + b.actualRp, 0));
+            document.getElementById('ov-s2-hits').textContent = `${s2Otps.length} SMS tercatat`;
+            document.getElementById('ov-s2-gross').textContent = formatRp(s2Otps.reduce((a, b) => a + b.actualRp, 0));
+
+            // Overview Pending Withdraw Table
+            const ovBody = document.getElementById('ov-wd-tbody');
+            if (pendingWd.length === 0) {
+                ovBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada withdraw pending.</td></tr>`;
+            } else {
+                ovBody.innerHTML = '';
+                pendingWd.slice(0, 5).forEach(w => {
+                    ovBody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(w.userName)}</td>
+                            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(w.method)}<div class="text-[10px] text-slate-400">${escapeHtml(w.account)}</div></td>
+                            <td class="py-2.5 px-4 font-bold text-slate-800">${formatRp(w.amount)}</td>
+                            <td class="py-2.5 px-4 text-right space-x-1">
+                                <button onclick="approveWithdraw('${w.uid}', '${w.wdId}')" class="px-2 py-1 bg-emerald-600 text-white rounded font-semibold">Setujui</button>
+                                <button onclick="rejectWithdraw('${w.uid}', '${w.wdId}')" class="px-2 py-1 bg-red-50 text-red-600 border border-red-200 rounded font-semibold">Tolak</button>
+                            </td>
+                        </tr>`;
+                });
+            }
+        }
+
+        // ==================== PROSES WITHDRAW ====================
+        function renderAdminWithdraws() {
+            const filter = document.getElementById('wd-filter-status').value;
+            const tbody = document.getElementById('adm-wd-tbody');
+            const list = allWithdraws.filter(w => filter === 'all' || w.status === filter);
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Tidak ada data withdraw untuk filter ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            list.forEach(w => {
+                let badge = `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Diproses</span>`;
+                if (w.status === 'Sukses') badge = `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Sukses</span>`;
+                else if (w.status === 'Ditolak') badge = `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">Ditolak (Refund)</span>`;
+
+                const actions = w.status === 'Diproses'
+                    ? `<button onclick="approveWithdraw('${w.uid}', '${w.wdId}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg mr-1">✓ Setujui</button>
+                       <button onclick="rejectWithdraw('${w.uid}', '${w.wdId}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold rounded-lg">✕ Tolak & Refund</button>`
+                    : `<span class="text-xs text-slate-400">Selesai</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-xs text-slate-500">${formatTime(w.createdAtMs)}</td>
+                        <td class="py-3 px-4"><div class="font-bold text-slate-800 text-xs">${escapeHtml(w.userName)}</div><div class="text-[11px] text-slate-400">${escapeHtml(w.userEmail)}</div></td>
+                        <td class="py-3 px-4 text-xs"><div class="font-semibold">${escapeHtml(w.method)}</div><div class="font-mono text-slate-500">${escapeHtml(w.account)}</div></td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${formatRp(w.amount)}</td>
+                        <td class="py-3 px-4">${badge}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">${actions}</td>
+                    </tr>`;
+            });
+        }
+
+        async function approveWithdraw(uid, wdId) {
+            try {
+                const wdRef = doc(db, 'users', uid, 'withdrawals', wdId);
+                await updateDoc(wdRef, { status: 'Sukses', processedAtMs: Date.now() });
+                showToast('✅ Withdraw disetujui (Sukses)!');
+                await loadAllAdminData(false);
+            } catch (err) {
+                showToast('❌ Gagal: ' + err.message);
+            }
+        }
+
+        async function rejectWithdraw(uid, wdId) {
+            try {
+                const wdRef = doc(db, 'users', uid, 'withdrawals', wdId);
+                const userRef = doc(db, 'users', uid);
+
+                await runTransaction(db, async (tx) => {
+                    const wdSnap = await tx.get(wdRef);
+                    if (!wdSnap.exists()) throw new Error('Data tidak ditemukan');
+                    const data = wdSnap.data();
+                    if (data.status !== 'Diproses') throw new Error('Withdraw ini sudah diproses sebelumnya.');
+
+                    tx.update(wdRef, { status: 'Ditolak', processedAtMs: Date.now() });
+                    tx.update(userRef, { revenue: increment(Number(data.amount || 0)) });
+                });
+
+                showToast('🔄 Withdraw ditolak & saldo dikembalikan ke user.');
+                await loadAllAdminData(false);
+            } catch (err) {
+                showToast('❌ Gagal: ' + err.message);
+            }
+        }
+
+        // ==================== RATE PER RANGE, PROFIT & TARGET ROUTING ====================
+        async function loadRoutingConfigFromFirebase() {
+            try {
+                const snap = await getDoc(doc(db, 'config', 'routing'));
+                if (snap.exists()) {
+                    const cfg = snap.data();
+                    document.getElementById('cfg-global-target').value = cfg.globalTarget || 'auto';
+                    document.getElementById('cfg-usd-idr').value = cfg.usdKurs || 16000;
+                    document.getElementById('cfg-default-actual-s1').value = cfg.defaultActualS1 || 650;
+                    document.getElementById('cfg-default-user-rate').value = cfg.defaultUserRate || 450;
+                    document.getElementById('srv-enable-2oo9').checked = cfg.enable2oo9 !== false;
+                    document.getElementById('srv-enable-mk').checked = cfg.enableMk !== false;
+                    if (cfg.ranges) rangeRules = cfg.ranges;
+                }
+            } catch (err) {
+                console.error('Load routing config err:', err);
+            }
+        }
+
+        async function saveGlobalRoutingConfig() {
+            try {
+                const payload = {
+                    globalTarget: document.getElementById('cfg-global-target').value,
+                    usdKurs: Number(document.getElementById('cfg-usd-idr').value || 16000),
+                    defaultActualS1: Number(document.getElementById('cfg-default-actual-s1').value || 650),
+                    defaultUserRate: Number(document.getElementById('cfg-default-user-rate').value || 450),
+                    enable2oo9: document.getElementById('srv-enable-2oo9').checked,
+                    enableMk: document.getElementById('srv-enable-mk').checked,
+                    ranges: rangeRules,
+                    updatedAtMs: Date.now()
+                };
+                await setDoc(doc(db, 'config', 'routing'), payload);
+                showToast('💾 Semua konfigurasi Rate & Target Server tersimpan di Firebase!');
+            } catch (err) {
+                showToast('❌ Gagal menyimpan ke Firebase: ' + err.message);
+            }
+        }
+
+        async function syncLiveRangesFromUpstreams(toastOnDone = true) {
+            const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
+            const defActualS1 = Number(document.getElementById('cfg-default-actual-s1').value || 650);
+            const defUserRate = Number(document.getElementById('cfg-default-user-rate').value || 450);
+
+            const [resA, resB] = await Promise.allSettled([
+                fetch(`${UPSTREAM_A.base}/liveaccess`, { headers: { 'mauthapi': UPSTREAM_A.key } }).then(r => r.json()),
+                fetch(`${UPSTREAM_B.base}/access_list?limit=30&offset=0`, { headers: { 'mknetwork-key': UPSTREAM_B.key } }).then(r => r.json())
+            ]);
+
+            // 1. Range dari 2oo9
+            if (resA.status === 'fulfilled' && Array.isArray(resA.value?.data?.services)) {
+                resA.value.data.services.forEach(srv => {
+                    (srv.ranges || []).forEach(rng => {
+                        const key = rng.toUpperCase();
+                        if (!rangeRules[key]) {
+                            rangeRules[key] = {
+                                range: key,
+                                cleanKey: normalizeRangeKey(key),
+                                source: '2oo9',
+                                info: srv.sid || '2oo9 Route',
+                                actualUsd: 0,
+                                actualRp: defActualS1,
+                                userRp: defUserRate,
+                                target: 'auto'
+                            };
+                        } else {
+                            if (rangeRules[key].source === 'MK') rangeRules[key].source = '2oo9 + MK';
+                        }
+                    });
+                });
+            }
+
+            // 2. Range dari MK (ambil harga USD asli jika ada di response!)
+            if (resB.status === 'fulfilled') {
+                const mkArr = extractArray(resB.value, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results']);
+                mkArr.forEach(item => {
+                    const rng = (typeof item === 'string' ? item : (item.range || item.prefix || item.number_range || '')).toUpperCase();
+                    if (!rng) return;
+
+                    // Deteksi payout/rate USD dari MK
+                    const rawUsd = Number(item.rate || item.payout || item.price || item.usd || item.cost || 0);
+                    const calcActualRp = rawUsd > 0 ? Math.round(rawUsd * usdKurs) : Math.round(0.015 * usdKurs);
+                    const info = [item.country || item.country_name, item.operator || item.network].filter(Boolean).join(' • ');
+
+                    if (!rangeRules[rng]) {
+                        rangeRules[rng] = {
+                            range: rng,
+                            cleanKey: normalizeRangeKey(rng),
+                            source: 'MK',
+                            info: info || 'MK Route',
+                            actualUsd: rawUsd,
+                            actualRp: calcActualRp,
+                            userRp: Math.min(defUserRate, Math.max(100, calcActualRp - 100)),
+                            target: 'auto'
+                        };
+                    } else {
+                        if (rangeRules[rng].source === '2oo9') rangeRules[rng].source = '2oo9 + MK';
+                        if (rawUsd > 0) {
+                            rangeRules[rng].actualUsd = rawUsd;
+                            rangeRules[rng].actualRp = calcActualRp;
+                        }
+                    }
+                });
+            }
+
+            renderRangeTable();
+            if (toastOnDone) showToast(`🔄 Range live ditarik (${Object.keys(rangeRules).length} total range).`);
+        }
+
+        function addManualRangeRule() {
+            const rng = document.getElementById('new-rng-prefix').value.trim().toUpperCase();
+            const actual = Number(document.getElementById('new-rng-actual').value || 650);
+            const userRp = Number(document.getElementById('new-rng-user').value || 450);
+            const target = document.getElementById('new-rng-target').value;
+
+            if (!rng) { showToast('⚠️ Masukkan prefix/range.'); return; }
+
+            rangeRules[rng] = {
+                range: rng,
+                cleanKey: normalizeRangeKey(rng),
+                source: rangeRules[rng]?.source || 'Manual',
+                info: rangeRules[rng]?.info || 'Custom Rule',
+                actualUsd: rangeRules[rng]?.actualUsd || 0,
+                actualRp: actual,
+                userRp: userRp,
+                target: target
+            };
+
+            document.getElementById('new-rng-prefix').value = '';
+            renderRangeTable();
+            showToast(`✅ Range ${rng} ditambahkan. Klik "Simpan Pengaturan ke Firebase" untuk menerapkan.`);
+        }
+
+        function updateRangeField(key, field, value) {
+            if (!rangeRules[key]) return;
+            rangeRules[key][field] = (field === 'actualRp' || field === 'userRp') ? Number(value || 0) : value;
+            renderRangeTable();
+        }
+
+        function deleteRangeRule(key) {
+            delete rangeRules[key];
+            renderRangeTable();
+        }
+
+        function recalcAllRangeProfits() {
+            const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
+            Object.values(rangeRules).forEach(r => {
+                if (r.actualUsd > 0) r.actualRp = Math.round(r.actualUsd * usdKurs);
+            });
+            renderRangeTable();
+        }
+
+        function renderRangeTable() {
+            const tbody = document.getElementById('range-rules-tbody');
+            const filter = (document.getElementById('range-table-filter')?.value || '').toLowerCase();
+            const items = Object.values(rangeRules).filter(r =>
+                r.range.toLowerCase().includes(filter) ||
+                (r.info || '').toLowerCase().includes(filter) ||
+                (r.source || '').toLowerCase().includes(filter)
+            );
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada range yang cocok.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            items.forEach(r => {
+                const profit = Number(r.actualRp || 0) - Number(r.userRp || 0);
+                const profitCls = profit >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200';
+                const srcBadge = r.source.includes('MK') && r.source.includes('2oo9')
+                    ? `<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">2oo9 + MK (Bentrok)</span>`
+                    : (r.source === 'MK'
+                        ? `<span class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded font-bold">MK</span>`
+                        : `<span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">${escapeHtml(r.source)}</span>`);
+
+                const usdHint = r.actualUsd > 0 ? `<div class="text-[10px] text-slate-400">Asli MK: $${r.actualUsd}</div>` : '';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4">
+                            <div class="font-mono font-bold text-slate-900">${escapeHtml(r.range)}</div>
+                            <div class="text-[10px] text-slate-500">${escapeHtml(r.info || '-')}</div>
+                        </td>
+                        <td class="py-3 px-4">${srcBadge}</td>
+                        <td class="py-3 px-4">
+                            <input type="number" value="${r.actualRp}" onchange="updateRangeField('${escapeHtml(r.range)}', 'actualRp', this.value)" class="w-24 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-bold text-slate-800">
+                            ${usdHint}
+                        </td>
+                        <td class="py-3 px-4">
+                            <input type="number" value="${r.userRp}" onchange="updateRangeField('${escapeHtml(r.range)}', 'userRp', this.value)" class="w-24 px-2 py-1 bg-blue-50 border border-blue-300 rounded font-bold text-blue-800">
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded border font-bold ${profitCls}">${profit >= 0 ? '+' : ''}${formatRp(profit)}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <select onchange="updateRangeField('${escapeHtml(r.range)}', 'target', this.value)" class="px-2 py-1 bg-white border border-slate-300 rounded text-xs font-semibold">
+                                <option value="auto" ${r.target === 'auto' ? 'selected' : ''}>Auto</option>
+                                <option value="only_2oo9" ${r.target === 'only_2oo9' ? 'selected' : ''}>Khusus 2oo9</option>
+                                <option value="only_mk" ${r.target === 'only_mk' ? 'selected' : ''}>Khusus MK</option>
+                                <option value="priority_2oo9" ${r.target === 'priority_2oo9' ? 'selected' : ''}>Prioritas 2oo9</option>
+                                <option value="priority_mk" ${r.target === 'priority_mk' ? 'selected' : ''}>Prioritas MK</option>
+                                <option value="disabled" ${r.target === 'disabled' ? 'selected' : ''}>Nonaktif</option>
+                            </select>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="deleteRangeRule('${escapeHtml(r.range)}')" class="text-red-500 hover:underline font-semibold">Hapus</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        // ==================== TABEL USER & LOG SMS GLOBAL ====================
+        function renderUsersTable() {
+            const tbody = document.getElementById('adm-users-tbody');
+            document.getElementById('users-count-badge').textContent = `${allUsers.length} User`;
+            if (allUsers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada user terdaftar.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            allUsers.forEach(u => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4"><div class="font-bold text-slate-800">${escapeHtml(u.name || '-')}</div><div class="text-[11px] text-slate-400">${escapeHtml(u.email)}</div></td>
+                        <td class="py-3 px-4 font-semibold">${Number(u.totalHits || 0)} SMS</td>
+                        <td class="py-3 px-4 font-bold text-emerald-600">${formatRp(u.revenue || 0)}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="adjustUserBalance('${u.uid}', '${escapeHtml(u.name || u.email)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-slate-700">Edit Saldo</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        async function adjustUserBalance(uid, name) {
+            const val = prompt(`Masukkan saldo baru (Rp) untuk ${name}:`);
+            if (val === null) return;
+            const num = Number(val);
+            if (isNaN(num) || num < 0) { showToast('⚠️ Nominal tidak valid.'); return; }
+            await updateDoc(doc(db, 'users', uid), { revenue: num });
+            showToast(`✅ Saldo ${name} diubah menjadi ${formatRp(num)}`);
+            await loadAllAdminData(false);
+        }
+
+        function renderGlobalSmsTable() {
+            const tbody = document.getElementById('adm-global-sms-tbody');
+            document.getElementById('global-sms-count').textContent = `${allGlobalOtps.length} SMS`;
+            if (allGlobalOtps.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada SMS masuk.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            allGlobalOtps.slice(0, 100).forEach(o => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 text-slate-500 whitespace-nowrap">${formatTime(o.ts)}</td>
+                        <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(o.userName)}</td>
+                        <td class="py-2.5 px-4"><div class="font-mono font-bold text-slate-700">${escapeHtml(o.number)}</div><div class="text-[11px] text-slate-500 font-mono">${escapeHtml(o.message)}</div></td>
+                        <td class="py-2.5 px-4 font-bold text-blue-600">${formatRp(o.actualRp)}</td>
+                        <td class="py-2.5 px-4 font-bold text-amber-600">${formatRp(o.userRp)}</td>
+                        <td class="py-2.5 px-4 font-bold text-emerald-600">+${formatRp(o.profitRp)}</td>
+                    </tr>`;
+            });
+        }
+
+        // ==================== UTILITAS ====================
+        function extractArray(obj, keys = []) {
+            if (!obj) return [];
+            if (Array.isArray(obj)) return obj;
+            for (const k of keys) if (Array.isArray(obj[k])) return obj[k];
+            if (obj.data && typeof obj.data === 'object') {
+                if (Array.isArray(obj.data)) return obj.data;
+                for (const k of keys) if (Array.isArray(obj.data[k])) return obj.data[k];
+                for (const v of Object.values(obj.data)) if (Array.isArray(v)) return v;
+            }
+            for (const v of Object.values(obj)) if (Array.isArray(v)) return v;
+            return [];
+        }
+
+        function normalizeRangeKey(str) {
+            return String(str || '').trim().toUpperCase().replace(/X+$/gi, '').replace(/[^0-9A-Z]/g, '');
+        }
+
+        function formatRp(num) {
+            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+        }
+
+        function formatTime(ms) {
+            if (!ms) return '-';
+            return new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['overview', 'withdraws', 'routing', 'users'];
+            const titles = {
+                overview: 'Ringkasan & Profit',
+                withdraws: 'Proses Withdraw',
+                routing: 'Rate Range & Target Server',
+                users: 'Semua User & SMS'
+            };
+
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navEl = document.getElementById(`nav-${t}`);
+                navEl.className = (t === 'withdraws')
+                    ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition'
+                    : 'w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition';
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById('page-title').textContent = titles[tabName];
+
+            const activeEl = document.getElementById(`nav-${tabName}`);
+            activeEl.className = (tabName === 'withdraws')
+                ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/20'
+                : 'w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/20';
+
+            if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        Object.assign(window, {
+            adminGoogleLogin, adminEmailLogin, adminLogout, toggleSidebar, switchTab,
+            loadAllAdminData, approveWithdraw, rejectWithdraw,
+            saveGlobalRoutingConfig, syncLiveRangesFromUpstreams, addManualRangeRule,
+            updateRangeField, deleteRangeRule, recalcAllRangeProfits, renderRangeTable,
+            renderAdminWithdraws, adjustUserBalance
+        });
+    </script>
+</body>
+</html>
