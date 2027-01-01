@@ -82,8 +82,8 @@
             </div>
 
             <div class="p-4 m-4 rounded-xl bg-indigo-950/60 border border-indigo-500/30">
-                <div class="text-[11px] text-indigo-300 mb-1">Net Profit Admin</div>
-                <div id="sb-profit" class="text-xl font-extrabold text-white">Rp 0</div>
+                <div class="text-[11px] text-indigo-300 mb-1">Net Profit Admin (USD)</div>
+                <div id="sb-profit" class="text-xl font-extrabold text-white">$0.00</div>
                 <div class="text-[11px] text-slate-400 mt-1">Pending WD: <strong id="sb-pending-wd" class="text-amber-400">0</strong></div>
             </div>
 
@@ -155,20 +155,20 @@
                         </div>
 
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <div class="text-xs font-semibold text-slate-500">Revenue Asli (Gross Upstream)</div>
-                            <div id="kpi-gross-rev" class="text-2xl font-extrabold text-blue-600 mt-1">Rp 0</div>
-                            <div class="text-[11px] text-slate-400 mt-1">Berdasarkan rate asli 2oo9 & MK</div>
+                            <div class="text-xs font-semibold text-slate-500">Revenue Asli (USD)</div>
+                            <div id="kpi-gross-rev" class="text-2xl font-extrabold text-blue-600 mt-1">$0.00</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Pendapatan kotor upstream (2oo9 & MK)</div>
                         </div>
 
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <div class="text-xs font-semibold text-slate-500">Total Hak User (Payout)</div>
+                            <div class="text-xs font-semibold text-slate-500">Total Hak User (IDR)</div>
                             <div id="kpi-user-rev" class="text-2xl font-extrabold text-amber-600 mt-1">Rp 0</div>
                             <div id="kpi-user-unpaid" class="text-[11px] text-slate-400 mt-1">Sisa saldo user: Rp 0</div>
                         </div>
 
                         <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-5 rounded-2xl shadow-md text-white">
-                            <div class="text-xs font-semibold text-emerald-100">Net Profit Admin</div>
-                            <div id="kpi-admin-profit" class="text-2xl font-extrabold mt-1">Rp 0</div>
+                            <div class="text-xs font-semibold text-emerald-100">Net Profit Admin (USD)</div>
+                            <div id="kpi-admin-profit" class="text-2xl font-extrabold mt-1">$0.00</div>
                             <div id="kpi-profit-margin" class="text-[11px] text-emerald-100 mt-1">Margin: 0%</div>
                         </div>
                     </div>
@@ -177,7 +177,7 @@
                     <div class="grid lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                             <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-                                <h2 class="font-bold text-sm text-slate-800">Antrean Withdraw Terbaru</h2>
+                                <h2 class="font-bold text-sm text-slate-800">Antrean Withdraw Terbaru (IDR)</h2>
                                 <button onclick="switchTab('withdraws')" class="text-xs font-bold text-indigo-600 hover:underline">Kelola Semua →</button>
                             </div>
                             <div class="overflow-x-auto">
@@ -198,7 +198,7 @@
                         </div>
 
                         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                            <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Ringkasan Performa Upstream</h2>
+                            <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Ringkasan Performa Upstream (USD)</h2>
                             <div class="space-y-3 text-xs">
                                 <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl flex justify-between items-center">
                                     <div>
@@ -206,8 +206,8 @@
                                         <div id="ov-s1-hits" class="text-blue-700">0 SMS tercatat</div>
                                     </div>
                                     <div class="text-right">
-                                        <div id="ov-s1-gross" class="font-bold text-blue-900">Rp 0</div>
-                                        <div class="text-[10px] text-blue-600">Est. Gross</div>
+                                        <div id="ov-s1-gross" class="font-bold text-blue-900">$0.00</div>
+                                        <div class="text-[10px] text-blue-600">Rev. Asli ($)</div>
                                     </div>
                                 </div>
                                 <div class="p-3 bg-purple-50 border border-purple-100 rounded-xl flex justify-between items-center">
@@ -216,8 +216,8 @@
                                         <div id="ov-s2-hits" class="text-purple-700">0 SMS tercatat</div>
                                     </div>
                                     <div class="text-right">
-                                        <div id="ov-s2-gross" class="font-bold text-purple-900">Rp 0</div>
-                                        <div class="text-[10px] text-purple-600">Est. Gross</div>
+                                        <div id="ov-s2-gross" class="font-bold text-purple-900">$0.00</div>
+                                        <div class="text-[10px] text-purple-600">Rev. Asli ($)</div>
                                     </div>
                                 </div>
                             </div>
@@ -251,7 +251,7 @@
                                         <th class="py-3 px-4">Waktu</th>
                                         <th class="py-3 px-4">User</th>
                                         <th class="py-3 px-4">Metode & Rekening</th>
-                                        <th class="py-3 px-4">Nominal</th>
+                                        <th class="py-3 px-4">Nominal (IDR)</th>
                                         <th class="py-3 px-4">Status</th>
                                         <th class="py-3 px-4 text-right">Aksi Admin</th>
                                     </tr>
@@ -272,7 +272,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div>
                                 <h2 class="font-bold text-base text-slate-800">Pengaturan Server Pool & Target Ambil Nomor</h2>
-                                <p class="text-xs text-slate-500">Atur prioritas server supaya tidak bentrok saat user mengambil nomor, serta siapkan slot untuk API server baru.</p>
+                                <p class="text-xs text-slate-500">Revenue asli dihitung dalam USD ($), sedangkan payout user di web tetap Rupiah (Rp).</p>
                             </div>
                             <button onclick="saveGlobalRoutingConfig()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
                                 💾 Simpan Pengaturan ke Firebase
@@ -292,22 +292,22 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kurs USD → IDR (Untuk Rate MK)</label>
-                                <input type="number" id="cfg-usd-idr" value="16000" onchange="recalcAllRangeProfits()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kurs 1 USD → IDR (Untuk Hitung Profit)</label>
+                                <input type="number" id="cfg-usd-idr" value="16000" onchange="renderRangeTable(); renderOverviewKPIs(); renderGlobalSmsTable();" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Default Modal Asli 2oo9 (Rp)</label>
-                                <input type="number" id="cfg-default-actual-s1" value="650" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Default Rev. Asli 2oo9 ($ USD)</label>
+                                <input type="number" step="0.0001" id="cfg-default-actual-usd" value="0.0400" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Default Revenue User (Rp)</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Default Rev. User (Rp IDR)</label>
                                 <input type="number" id="cfg-default-user-rate" value="450" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
                             </div>
                         </div>
 
-                        <!-- Status Aktif / Nonaktif API Server Pool -->
+                        <!-- Status Pool API Server -->
                         <div class="pt-3 border-t border-slate-100">
                             <div class="text-xs font-bold text-slate-700 mb-2">Status Pool API Server:</div>
                             <div class="grid sm:grid-cols-3 gap-3 text-xs">
@@ -343,8 +343,8 @@
                         <h3 class="font-bold text-sm text-slate-800">Tambah / Override Range Manual</h3>
                         <div class="grid sm:grid-cols-5 gap-3">
                             <input type="text" id="new-rng-prefix" placeholder="Range (misal: 2347XXX)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg font-mono text-xs uppercase">
-                            <input type="number" id="new-rng-actual" placeholder="Rev. Asli (Rp)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
-                            <input type="number" id="new-rng-user" placeholder="Rev. User (Rp)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                            <input type="number" step="0.0001" id="new-rng-actual-usd" placeholder="Rev. Asli ($ USD)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                            <input type="number" id="new-rng-user" placeholder="Rev. User (Rp IDR)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
                             <select id="new-rng-target" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
                                 <option value="auto">Target: Auto</option>
                                 <option value="only_2oo9">Khusus 2oo9</option>
@@ -357,12 +357,12 @@
                         </div>
                     </div>
 
-                    <!-- Tabel Revenue Asli & Edit Revenue per Range -->
+                    <!-- Tabel Revenue Asli ($) & Edit Revenue User (Rp) per Range -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h2 class="font-bold text-base text-slate-800">Daftar Revenue Asli, Profit & Target per Range</h2>
-                                <p class="text-xs text-slate-500">Edit langsung Revenue Asli, Revenue untuk User, atau Target Server pada masing-masing range lalu simpan.</p>
+                                <h2 class="font-bold text-base text-slate-800">Daftar Revenue Asli ($), Profit ($) & Rate User (Rp)</h2>
+                                <p class="text-xs text-slate-500">Revenue asli dan profit admin ditampilkan dalam Dolar ($). Rate yang diterima user tetap dalam Rupiah (Rp).</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <input type="text" id="range-table-filter" oninput="renderRangeTable()" placeholder="Cari range / negara..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs">
@@ -378,9 +378,9 @@
                                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
                                         <th class="py-3 px-4">Range & Info</th>
                                         <th class="py-3 px-4">Server Asal</th>
-                                        <th class="py-3 px-4">Rev. Asli Upstream (Rp)</th>
-                                        <th class="py-3 px-4">Rev. untuk User (Rp)</th>
-                                        <th class="py-3 px-4">Profit Admin / SMS</th>
+                                        <th class="py-3 px-4">Rev. Asli ($ USD)</th>
+                                        <th class="py-3 px-4">Rev. User (Rp IDR)</th>
+                                        <th class="py-3 px-4">Profit Admin ($ USD)</th>
                                         <th class="py-3 px-4">Target Saat Ambil Nomor</th>
                                         <th class="py-3 px-4 text-right">Aksi</th>
                                     </tr>
@@ -408,7 +408,7 @@
                                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
                                         <th class="py-3 px-4">Nama / Email</th>
                                         <th class="py-3 px-4">Total SMS</th>
-                                        <th class="py-3 px-4">Saldo User Saat Ini</th>
+                                        <th class="py-3 px-4">Saldo User (IDR)</th>
                                         <th class="py-3 px-4 text-right">Aksi Saldo</th>
                                     </tr>
                                 </thead>
@@ -432,9 +432,9 @@
                                         <th class="py-3 px-4">Waktu</th>
                                         <th class="py-3 px-4">User</th>
                                         <th class="py-3 px-4">Nomor & Pesan</th>
-                                        <th class="py-3 px-4">Rev. Asli</th>
-                                        <th class="py-3 px-4">Hak User</th>
-                                        <th class="py-3 px-4">Profit Admin</th>
+                                        <th class="py-3 px-4">Rev. Asli ($)</th>
+                                        <th class="py-3 px-4">Hak User (Rp)</th>
+                                        <th class="py-3 px-4">Profit Admin ($)</th>
                                     </tr>
                                 </thead>
                                 <tbody id="adm-global-sms-tbody" class="divide-y divide-slate-100">
@@ -466,7 +466,6 @@
         // ============================================================
         // KONFIGURASI ADMIN (ISI EMAIL ADMIN ANDA DI SINI NANTI)
         // Contoh: const ADMIN_EMAILS = ['emailanda@gmail.com'];
-        // Jika dibiarkan [], semua akun yang login bisa masuk untuk tes.
         // ============================================================
         const ADMIN_EMAILS = [];
 
@@ -487,12 +486,10 @@
         const UPSTREAM_A = { base: 'https://api.2oo9.cloud/MXS47FLFX0U/tness/@public/api', key: 'MEE8RE4EMOI' };
         const UPSTREAM_B = { base: 'https://v1mknetwork.com/api/v3/public', key: 'ac25788f383c21299329f85d' };
 
-        // State Admin
         let allUsers = [];
         let allWithdraws = [];
         let allGlobalOtps = [];
-        let allGlobalAllocs = [];
-        let rangeRules = {}; // { "2347XXX": { range, cleanKey, source, info, actualUsd, actualRp, userRp, target } }
+        let rangeRules = {}; // { "2347XXX": { range, cleanKey, source, info, actualUsd, userRp, target } }
 
         // ==================== AUTH ADMIN ====================
         onAuthStateChanged(auth, async (user) => {
@@ -528,20 +525,14 @@
         });
 
         async function adminGoogleLogin() {
-            try {
-                await signInWithPopup(auth, googleProvider);
-            } catch (err) {
-                showAuthErr(err.message);
-            }
+            try { await signInWithPopup(auth, googleProvider); }
+            catch (err) { showAuthErr(err.message); }
         }
 
         async function adminEmailLogin(e) {
             e.preventDefault();
-            try {
-                await signInWithEmailAndPassword(auth, document.getElementById('adm-email').value.trim(), document.getElementById('adm-password').value);
-            } catch (err) {
-                showAuthErr(err.message);
-            }
+            try { await signInWithEmailAndPassword(auth, document.getElementById('adm-email').value.trim(), document.getElementById('adm-password').value); }
+            catch (err) { showAuthErr(err.message); }
         }
 
         function showAuthErr(msg) {
@@ -554,21 +545,19 @@
             await signOut(auth);
         }
 
-        // ==================== LOAD SEMUA DATA USER, OTP, WITHDRAW ====================
+        // ==================== LOAD SEMUA DATA ====================
         async function loadAllAdminData(manual = false) {
             try {
                 const usersSnap = await getDocs(collection(db, 'users'));
                 allUsers = [];
                 allWithdraws = [];
                 allGlobalOtps = [];
-                allGlobalAllocs = [];
 
                 await Promise.all(usersSnap.docs.map(async (uDoc) => {
                     const uData = uDoc.data();
                     const uid = uDoc.id;
                     allUsers.push({ uid, ...uData });
 
-                    // Ambil Withdraws user ini
                     const wdSnap = await getDocs(collection(db, 'users', uid, 'withdrawals'));
                     wdSnap.forEach(w => {
                         allWithdraws.push({
@@ -580,16 +569,13 @@
                         });
                     });
 
-                    // Ambil Allocations user ini (untuk mengetahui asal server/range)
                     const allocSnap = await getDocs(collection(db, 'users', uid, 'allocations'));
                     const allocMap = {};
                     allocSnap.forEach(a => {
                         const ad = a.data();
                         allocMap[ad.publicId] = ad;
-                        allGlobalAllocs.push({ uid, ...ad });
                     });
 
-                    // Ambil OTP History user ini
                     const otpSnap = await getDocs(query(collection(db, 'users', uid, 'otp_history'), orderBy('ts', 'desc'), limit(100)));
                     otpSnap.forEach(o => {
                         const od = o.data();
@@ -597,18 +583,11 @@
                         const rangeStr = od.range || linkedAlloc.range || '';
                         const backend = od._backend || linkedAlloc._backend || (rangeStr.includes('XXX') ? 'B' : 'A');
 
-                        // Hitung revenue asli berdasarkan aturan range atau default
-                        const actualRp = resolveActualRateRp(rangeStr, backend);
-                        const userRp = Number(od.rate || 450);
-
                         allGlobalOtps.push({
                             uid,
                             userName: uData.name || uData.email,
                             backend,
                             range: rangeStr,
-                            actualRp,
-                            userRp,
-                            profitRp: actualRp - userRp,
                             ...od
                         });
                     });
@@ -629,49 +608,73 @@
             }
         }
 
-        function resolveActualRateRp(rangeStr, backend) {
+        function resolveActualRateUsd(rangeStr, backend) {
+            const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
             const key = normalizeRangeKey(rangeStr);
             const matchedRule = Object.values(rangeRules).find(r => r.cleanKey === key || r.range.toUpperCase() === (rangeStr || '').toUpperCase());
-            if (matchedRule && matchedRule.actualRp > 0) return Number(matchedRule.actualRp);
-
-            if (backend === 'B') {
-                const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
-                return Math.round(0.015 * usdKurs);
+            if (matchedRule) {
+                if (Number(matchedRule.actualUsd) > 0) return Number(matchedRule.actualUsd);
+                if (Number(matchedRule.actualRp) > 0) return Number(matchedRule.actualRp) / usdKurs;
             }
-            return Number(document.getElementById('cfg-default-actual-s1').value || 650);
+            if (backend === 'B') return 0.0150;
+            return Number(document.getElementById('cfg-default-actual-usd').value || 0.04);
+        }
+
+        function getOtpMetrics(o) {
+            const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
+            const actualUsd = o.actualUsd > 0 ? Number(o.actualUsd) : resolveActualRateUsd(o.range, o.backend);
+            const userRp = Number(o.rate || 450);
+            const userUsd = userRp / usdKurs;
+            const profitUsd = actualUsd - userUsd;
+            return { actualUsd, userRp, userUsd, profitUsd };
         }
 
         function renderOverviewKPIs() {
+            const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
             const totalSms = allGlobalOtps.length || allUsers.reduce((acc, u) => acc + Number(u.totalHits || 0), 0);
-            const grossRev = allGlobalOtps.reduce((acc, o) => acc + o.actualRp, 0);
-            const userPayout = allGlobalOtps.reduce((acc, o) => acc + o.userRp, 0);
-            const netProfit = grossRev - userPayout;
-            const unpaidUserBal = allUsers.reduce((acc, u) => acc + Number(u.revenue || 0), 0);
-            const marginPct = grossRev > 0 ? ((netProfit / grossRev) * 100).toFixed(1) : '0';
+
+            let grossUsd = 0;
+            let userPayoutRp = 0;
+            let s1Hits = 0, s1GrossUsd = 0;
+            let s2Hits = 0, s2GrossUsd = 0;
+
+            allGlobalOtps.forEach(o => {
+                const m = getOtpMetrics(o);
+                grossUsd += m.actualUsd;
+                userPayoutRp += m.userRp;
+                if (o.backend === 'B') {
+                    s2Hits++;
+                    s2GrossUsd += m.actualUsd;
+                } else {
+                    s1Hits++;
+                    s1GrossUsd += m.actualUsd;
+                }
+            });
+
+            const userPayoutUsd = userPayoutRp / usdKurs;
+            const netProfitUsd = grossUsd - userPayoutUsd;
+            const unpaidUserBalRp = allUsers.reduce((acc, u) => acc + Number(u.revenue || 0), 0);
+            const marginPct = grossUsd > 0 ? ((netProfitUsd / grossUsd) * 100).toFixed(1) : '0';
 
             const pendingWd = allWithdraws.filter(w => w.status === 'Diproses');
 
             document.getElementById('kpi-total-sms').textContent = `${totalSms.toLocaleString('id-ID')} SMS`;
             document.getElementById('kpi-total-users').textContent = `Dari ${allUsers.length} user terdaftar`;
-            document.getElementById('kpi-gross-rev').textContent = formatRp(grossRev);
-            document.getElementById('kpi-user-rev').textContent = formatRp(userPayout);
-            document.getElementById('kpi-user-unpaid').textContent = `Sisa saldo user: ${formatRp(unpaidUserBal)}`;
-            document.getElementById('kpi-admin-profit').textContent = formatRp(netProfit);
+            document.getElementById('kpi-gross-rev').textContent = formatUsd(grossUsd);
+            document.getElementById('kpi-user-rev').textContent = formatRp(userPayoutRp);
+            document.getElementById('kpi-user-unpaid').textContent = `Sisa saldo user: ${formatRp(unpaidUserBalRp)}`;
+            document.getElementById('kpi-admin-profit').textContent = formatUsd(netProfitUsd);
             document.getElementById('kpi-profit-margin').textContent = `Margin: ${marginPct}%`;
 
-            document.getElementById('sb-profit').textContent = formatRp(netProfit);
+            document.getElementById('sb-profit').textContent = formatUsd(netProfitUsd);
             document.getElementById('sb-pending-wd').textContent = pendingWd.length;
             document.getElementById('badge-wd-count').textContent = pendingWd.length;
 
-            // Per Server Stats
-            const s1Otps = allGlobalOtps.filter(o => o.backend === 'A');
-            const s2Otps = allGlobalOtps.filter(o => o.backend === 'B');
-            document.getElementById('ov-s1-hits').textContent = `${s1Otps.length} SMS tercatat`;
-            document.getElementById('ov-s1-gross').textContent = formatRp(s1Otps.reduce((a, b) => a + b.actualRp, 0));
-            document.getElementById('ov-s2-hits').textContent = `${s2Otps.length} SMS tercatat`;
-            document.getElementById('ov-s2-gross').textContent = formatRp(s2Otps.reduce((a, b) => a + b.actualRp, 0));
+            document.getElementById('ov-s1-hits').textContent = `${s1Hits} SMS tercatat`;
+            document.getElementById('ov-s1-gross').textContent = formatUsd(s1GrossUsd);
+            document.getElementById('ov-s2-hits').textContent = `${s2Hits} SMS tercatat`;
+            document.getElementById('ov-s2-gross').textContent = formatUsd(s2GrossUsd);
 
-            // Overview Pending Withdraw Table
             const ovBody = document.getElementById('ov-wd-tbody');
             if (pendingWd.length === 0) {
                 ovBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada withdraw pending.</td></tr>`;
@@ -728,8 +731,7 @@
 
         async function approveWithdraw(uid, wdId) {
             try {
-                const wdRef = doc(db, 'users', uid, 'withdrawals', wdId);
-                await updateDoc(wdRef, { status: 'Sukses', processedAtMs: Date.now() });
+                await updateDoc(doc(db, 'users', uid, 'withdrawals', wdId), { status: 'Sukses', processedAtMs: Date.now() });
                 showToast('✅ Withdraw disetujui (Sukses)!');
                 await loadAllAdminData(false);
             } catch (err) {
@@ -759,7 +761,7 @@
             }
         }
 
-        // ==================== RATE PER RANGE, PROFIT & TARGET ROUTING ====================
+        // ==================== RATE PER RANGE ($), PROFIT ($) & TARGET ROUTING ====================
         async function loadRoutingConfigFromFirebase() {
             try {
                 const snap = await getDoc(doc(db, 'config', 'routing'));
@@ -767,11 +769,20 @@
                     const cfg = snap.data();
                     document.getElementById('cfg-global-target').value = cfg.globalTarget || 'auto';
                     document.getElementById('cfg-usd-idr').value = cfg.usdKurs || 16000;
-                    document.getElementById('cfg-default-actual-s1').value = cfg.defaultActualS1 || 650;
+                    document.getElementById('cfg-default-actual-usd').value = cfg.defaultActualUsd ?? 0.04;
                     document.getElementById('cfg-default-user-rate').value = cfg.defaultUserRate || 450;
                     document.getElementById('srv-enable-2oo9').checked = cfg.enable2oo9 !== false;
                     document.getElementById('srv-enable-mk').checked = cfg.enableMk !== false;
-                    if (cfg.ranges) rangeRules = cfg.ranges;
+                    if (cfg.ranges) {
+                        const kurs = Number(cfg.usdKurs || 16000);
+                        rangeRules = cfg.ranges;
+                        // Normalisasi jika ada data lama yang hanya menyimpan actualRp
+                        Object.values(rangeRules).forEach(r => {
+                            if ((!r.actualUsd || r.actualUsd <= 0) && r.actualRp > 0) {
+                                r.actualUsd = Number((r.actualRp / kurs).toFixed(4));
+                            }
+                        });
+                    }
                 }
             } catch (err) {
                 console.error('Load routing config err:', err);
@@ -780,10 +791,16 @@
 
         async function saveGlobalRoutingConfig() {
             try {
+                const kurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
+                // Sinkronkan juga actualRp untuk kompatibilitas
+                Object.values(rangeRules).forEach(r => {
+                    r.actualRp = Math.round(Number(r.actualUsd || 0) * kurs);
+                });
+
                 const payload = {
                     globalTarget: document.getElementById('cfg-global-target').value,
-                    usdKurs: Number(document.getElementById('cfg-usd-idr').value || 16000),
-                    defaultActualS1: Number(document.getElementById('cfg-default-actual-s1').value || 650),
+                    usdKurs: kurs,
+                    defaultActualUsd: Number(document.getElementById('cfg-default-actual-usd').value || 0.04),
                     defaultUserRate: Number(document.getElementById('cfg-default-user-rate').value || 450),
                     enable2oo9: document.getElementById('srv-enable-2oo9').checked,
                     enableMk: document.getElementById('srv-enable-mk').checked,
@@ -791,7 +808,7 @@
                     updatedAtMs: Date.now()
                 };
                 await setDoc(doc(db, 'config', 'routing'), payload);
-                showToast('💾 Semua konfigurasi Rate & Target Server tersimpan di Firebase!');
+                showToast('💾 Semua konfigurasi Rate ($) & Target Server tersimpan di Firebase!');
             } catch (err) {
                 showToast('❌ Gagal menyimpan ke Firebase: ' + err.message);
             }
@@ -799,7 +816,7 @@
 
         async function syncLiveRangesFromUpstreams(toastOnDone = true) {
             const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
-            const defActualS1 = Number(document.getElementById('cfg-default-actual-s1').value || 650);
+            const defActualUsd = Number(document.getElementById('cfg-default-actual-usd').value || 0.04);
             const defUserRate = Number(document.getElementById('cfg-default-user-rate').value || 450);
 
             const [resA, resB] = await Promise.allSettled([
@@ -807,7 +824,6 @@
                 fetch(`${UPSTREAM_B.base}/access_list?limit=30&offset=0`, { headers: { 'mknetwork-key': UPSTREAM_B.key } }).then(r => r.json())
             ]);
 
-            // 1. Range dari 2oo9
             if (resA.status === 'fulfilled' && Array.isArray(resA.value?.data?.services)) {
                 resA.value.data.services.forEach(srv => {
                     (srv.ranges || []).forEach(rng => {
@@ -818,28 +834,26 @@
                                 cleanKey: normalizeRangeKey(key),
                                 source: '2oo9',
                                 info: srv.sid || '2oo9 Route',
-                                actualUsd: 0,
-                                actualRp: defActualS1,
+                                actualUsd: defActualUsd,
                                 userRp: defUserRate,
                                 target: 'auto'
                             };
-                        } else {
-                            if (rangeRules[key].source === 'MK') rangeRules[key].source = '2oo9 + MK';
+                        } else if (rangeRules[key].source === 'MK') {
+                            rangeRules[key].source = '2oo9 + MK';
                         }
                     });
                 });
             }
 
-            // 2. Range dari MK (ambil harga USD asli jika ada di response!)
             if (resB.status === 'fulfilled') {
                 const mkArr = extractArray(resB.value, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results']);
                 mkArr.forEach(item => {
                     const rng = (typeof item === 'string' ? item : (item.range || item.prefix || item.number_range || '')).toUpperCase();
                     if (!rng) return;
 
-                    // Deteksi payout/rate USD dari MK
                     const rawUsd = Number(item.rate || item.payout || item.price || item.usd || item.cost || 0);
-                    const calcActualRp = rawUsd > 0 ? Math.round(rawUsd * usdKurs) : Math.round(0.015 * usdKurs);
+                    const actualUsd = rawUsd > 0 ? rawUsd : 0.0150;
+                    const actualRpEquiv = Math.round(actualUsd * usdKurs);
                     const info = [item.country || item.country_name, item.operator || item.network].filter(Boolean).join(' • ');
 
                     if (!rangeRules[rng]) {
@@ -848,17 +862,13 @@
                             cleanKey: normalizeRangeKey(rng),
                             source: 'MK',
                             info: info || 'MK Route',
-                            actualUsd: rawUsd,
-                            actualRp: calcActualRp,
-                            userRp: Math.min(defUserRate, Math.max(100, calcActualRp - 100)),
+                            actualUsd: actualUsd,
+                            userRp: Math.min(defUserRate, Math.max(50, actualRpEquiv - 50)),
                             target: 'auto'
                         };
                     } else {
                         if (rangeRules[rng].source === '2oo9') rangeRules[rng].source = '2oo9 + MK';
-                        if (rawUsd > 0) {
-                            rangeRules[rng].actualUsd = rawUsd;
-                            rangeRules[rng].actualRp = calcActualRp;
-                        }
+                        if (rawUsd > 0) rangeRules[rng].actualUsd = rawUsd;
                     }
                 });
             }
@@ -869,7 +879,7 @@
 
         function addManualRangeRule() {
             const rng = document.getElementById('new-rng-prefix').value.trim().toUpperCase();
-            const actual = Number(document.getElementById('new-rng-actual').value || 650);
+            const actualUsd = Number(document.getElementById('new-rng-actual-usd').value || 0.04);
             const userRp = Number(document.getElementById('new-rng-user').value || 450);
             const target = document.getElementById('new-rng-target').value;
 
@@ -880,8 +890,7 @@
                 cleanKey: normalizeRangeKey(rng),
                 source: rangeRules[rng]?.source || 'Manual',
                 info: rangeRules[rng]?.info || 'Custom Rule',
-                actualUsd: rangeRules[rng]?.actualUsd || 0,
-                actualRp: actual,
+                actualUsd: actualUsd,
                 userRp: userRp,
                 target: target
             };
@@ -893,7 +902,7 @@
 
         function updateRangeField(key, field, value) {
             if (!rangeRules[key]) return;
-            rangeRules[key][field] = (field === 'actualRp' || field === 'userRp') ? Number(value || 0) : value;
+            rangeRules[key][field] = (field === 'actualUsd' || field === 'userRp') ? Number(value || 0) : value;
             renderRangeTable();
         }
 
@@ -902,16 +911,9 @@
             renderRangeTable();
         }
 
-        function recalcAllRangeProfits() {
-            const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
-            Object.values(rangeRules).forEach(r => {
-                if (r.actualUsd > 0) r.actualRp = Math.round(r.actualUsd * usdKurs);
-            });
-            renderRangeTable();
-        }
-
         function renderRangeTable() {
             const tbody = document.getElementById('range-rules-tbody');
+            const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
             const filter = (document.getElementById('range-table-filter')?.value || '').toLowerCase();
             const items = Object.values(rangeRules).filter(r =>
                 r.range.toLowerCase().includes(filter) ||
@@ -926,15 +928,17 @@
 
             tbody.innerHTML = '';
             items.forEach(r => {
-                const profit = Number(r.actualRp || 0) - Number(r.userRp || 0);
-                const profitCls = profit >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200';
+                const actualUsd = Number(r.actualUsd || 0);
+                const userRp = Number(r.userRp || 0);
+                const userUsdEquiv = userRp / usdKurs;
+                const profitUsd = actualUsd - userUsdEquiv;
+
+                const profitCls = profitUsd >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200';
                 const srcBadge = r.source.includes('MK') && r.source.includes('2oo9')
                     ? `<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">2oo9 + MK (Bentrok)</span>`
                     : (r.source === 'MK'
                         ? `<span class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded font-bold">MK</span>`
                         : `<span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">${escapeHtml(r.source)}</span>`);
-
-                const usdHint = r.actualUsd > 0 ? `<div class="text-[10px] text-slate-400">Asli MK: $${r.actualUsd}</div>` : '';
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
@@ -944,14 +948,20 @@
                         </td>
                         <td class="py-3 px-4">${srcBadge}</td>
                         <td class="py-3 px-4">
-                            <input type="number" value="${r.actualRp}" onchange="updateRangeField('${escapeHtml(r.range)}', 'actualRp', this.value)" class="w-24 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-bold text-slate-800">
-                            ${usdHint}
+                            <div class="flex items-center space-x-1">
+                                <span class="font-bold text-slate-500">$</span>
+                                <input type="number" step="0.0001" value="${actualUsd.toFixed(4)}" onchange="updateRangeField('${escapeHtml(r.range)}', 'actualUsd', this.value)" class="w-24 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-bold text-slate-800">
+                            </div>
                         </td>
                         <td class="py-3 px-4">
-                            <input type="number" value="${r.userRp}" onchange="updateRangeField('${escapeHtml(r.range)}', 'userRp', this.value)" class="w-24 px-2 py-1 bg-blue-50 border border-blue-300 rounded font-bold text-blue-800">
+                            <div class="flex items-center space-x-1">
+                                <span class="font-bold text-blue-600">Rp</span>
+                                <input type="number" value="${userRp}" onchange="updateRangeField('${escapeHtml(r.range)}', 'userRp', this.value)" class="w-20 px-2 py-1 bg-blue-50 border border-blue-300 rounded font-bold text-blue-800">
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">≈ ${formatUsd(userUsdEquiv)}</div>
                         </td>
                         <td class="py-3 px-4">
-                            <span class="px-2 py-1 rounded border font-bold ${profitCls}">${profit >= 0 ? '+' : ''}${formatRp(profit)}</span>
+                            <span class="px-2 py-1 rounded border font-bold ${profitCls}">${profitUsd >= 0 ? '+' : ''}${formatUsd(profitUsd)}</span>
                         </td>
                         <td class="py-3 px-4">
                             <select onchange="updateRangeField('${escapeHtml(r.range)}', 'target', this.value)" class="px-2 py-1 bg-white border border-slate-300 rounded text-xs font-semibold">
@@ -1011,14 +1021,15 @@
             }
             tbody.innerHTML = '';
             allGlobalOtps.slice(0, 100).forEach(o => {
+                const m = getOtpMetrics(o);
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-4 text-slate-500 whitespace-nowrap">${formatTime(o.ts)}</td>
                         <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(o.userName)}</td>
                         <td class="py-2.5 px-4"><div class="font-mono font-bold text-slate-700">${escapeHtml(o.number)}</div><div class="text-[11px] text-slate-500 font-mono">${escapeHtml(o.message)}</div></td>
-                        <td class="py-2.5 px-4 font-bold text-blue-600">${formatRp(o.actualRp)}</td>
-                        <td class="py-2.5 px-4 font-bold text-amber-600">${formatRp(o.userRp)}</td>
-                        <td class="py-2.5 px-4 font-bold text-emerald-600">+${formatRp(o.profitRp)}</td>
+                        <td class="py-2.5 px-4 font-bold text-blue-600">${formatUsd(m.actualUsd)}</td>
+                        <td class="py-2.5 px-4 font-bold text-amber-600">${formatRp(m.userRp)}</td>
+                        <td class="py-2.5 px-4 font-bold text-emerald-600">${m.profitUsd >= 0 ? '+' : ''}${formatUsd(m.profitUsd)}</td>
                     </tr>`;
             });
         }
@@ -1043,6 +1054,14 @@
 
         function formatRp(num) {
             return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+        }
+
+        function formatUsd(num) {
+            const val = Number(num || 0);
+            const abs = Math.abs(val);
+            const sign = val < 0 ? '-' : '';
+            if (abs > 0 && abs < 1) return sign + '$' + abs.toFixed(4);
+            return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
         }
 
         function formatTime(ms) {
@@ -1099,8 +1118,8 @@
             adminGoogleLogin, adminEmailLogin, adminLogout, toggleSidebar, switchTab,
             loadAllAdminData, approveWithdraw, rejectWithdraw,
             saveGlobalRoutingConfig, syncLiveRangesFromUpstreams, addManualRangeRule,
-            updateRangeField, deleteRangeRule, recalcAllRangeProfits, renderRangeTable,
-            renderAdminWithdraws, adjustUserBalance
+            updateRangeField, deleteRangeRule, renderRangeTable,
+            renderAdminWithdraws, adjustUserBalance, renderOverviewKPIs, renderGlobalSmsTable
         });
     </script>
 </body>
