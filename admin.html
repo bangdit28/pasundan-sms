@@ -146,7 +146,6 @@
 
                 <!-- ==================== TAB 1: OVERVIEW & PROFIT ==================== -->
                 <div id="tab-overview" class="space-y-6">
-                    <!-- 4 KPI CARDS -->
                     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="text-xs font-semibold text-slate-500">Total SMS Masuk (Global)</div>
@@ -173,7 +172,6 @@
                         </div>
                     </div>
 
-                    <!-- Withdraw Pending Cepat + Breakdown Per Server -->
                     <div class="grid lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                             <div class="p-4 border-b border-slate-200 flex items-center justify-between">
@@ -307,7 +305,6 @@
                             </div>
                         </div>
 
-                        <!-- Status Pool API Server -->
                         <div class="pt-3 border-t border-slate-100">
                             <div class="text-xs font-bold text-slate-700 mb-2">Status Pool API Server:</div>
                             <div class="grid sm:grid-cols-3 gap-3 text-xs">
@@ -359,17 +356,31 @@
 
                     <!-- Tabel Revenue Asli ($) & Edit Revenue User (Rp) per Range -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <h2 class="font-bold text-base text-slate-800">Daftar Revenue Asli ($), Profit ($) & Rate User (Rp)</h2>
-                                <p class="text-xs text-slate-500">Revenue asli dan profit admin ditampilkan dalam Dolar ($). Rate yang diterima user tetap dalam Rupiah (Rp).</p>
+                        <div class="p-5 border-b border-slate-200 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h2 class="font-bold text-base text-slate-800">Daftar Revenue Asli ($), Profit ($) & Rate User (Rp)</h2>
+                                    <p class="text-xs text-slate-500">Revenue asli dan profit admin ditampilkan dalam Dolar ($). Rate user tetap Rupiah (Rp).</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="range-server-filter" onchange="renderRangeTable()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold">
+                                        <option value="all">Semua Server</option>
+                                        <option value="2oo9">Hanya 2oo9</option>
+                                        <option value="MK">Hanya MK</option>
+                                    </select>
+                                    <input type="text" id="range-table-filter" oninput="renderRangeTable()" placeholder="Cari range / negara..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                    <button onclick="syncLiveRangesFromUpstreams(true)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">
+                                        ↻ Tarik Range Live (2oo9 + MK)
+                                    </button>
+                                </div>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="text" id="range-table-filter" oninput="renderRangeTable()" placeholder="Cari range / negara..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs">
-                                <button onclick="syncLiveRangesFromUpstreams()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">
-                                    ↻ Tarik Range Live (2oo9 + MK)
-                                </button>
+
+                            <!-- Status Sync per Server + Debug Info jika MK gagal -->
+                            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                <span id="sync-status-s1" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold">2oo9: Menunggu...</span>
+                                <span id="sync-status-s2" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-semibold">MK: Menunggu...</span>
                             </div>
+                            <div id="mk-debug-box" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl text-[11px] font-mono text-red-700 overflow-x-auto max-h-36"></div>
                         </div>
 
                         <div class="overflow-x-auto">
@@ -386,7 +397,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="range-rules-tbody" class="divide-y divide-slate-100">
-                                    <tr><td colspan="7" class="py-8 text-center text-slate-400">Klik "Tarik Range Live" atau muat dari Firebase...</td></tr>
+                                    <tr><td colspan="7" class="py-8 text-center text-slate-400">Memuat range dari 2oo9 & MK...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -396,7 +407,6 @@
 
                 <!-- ==================== TAB 4: SEMUA USER & LOG SMS GLOBAL ==================== -->
                 <div id="tab-users" class="hidden space-y-6">
-                    <!-- Daftar User -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-4 border-b border-slate-200 flex items-center justify-between">
                             <h2 class="font-bold text-base text-slate-800">Daftar Semua User Terdaftar</h2>
@@ -419,7 +429,6 @@
                         </div>
                     </div>
 
-                    <!-- Log SMS Global Semua User -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-4 border-b border-slate-200 flex items-center justify-between">
                             <h2 class="font-bold text-base text-slate-800">Log SMS Masuk Keseluruhan (Semua User)</h2>
@@ -465,7 +474,6 @@
 
         // ============================================================
         // KONFIGURASI ADMIN (ISI EMAIL ADMIN ANDA DI SINI NANTI)
-        // Contoh: const ADMIN_EMAILS = ['emailanda@gmail.com'];
         // ============================================================
         const ADMIN_EMAILS = [];
 
@@ -489,7 +497,7 @@
         let allUsers = [];
         let allWithdraws = [];
         let allGlobalOtps = [];
-        let rangeRules = {}; // { "2347XXX": { range, cleanKey, source, info, actualUsd, userRp, target } }
+        let rangeRules = {};
 
         // ==================== AUTH ADMIN ====================
         onAuthStateChanged(auth, async (user) => {
@@ -776,7 +784,6 @@
                     if (cfg.ranges) {
                         const kurs = Number(cfg.usdKurs || 16000);
                         rangeRules = cfg.ranges;
-                        // Normalisasi jika ada data lama yang hanya menyimpan actualRp
                         Object.values(rangeRules).forEach(r => {
                             if ((!r.actualUsd || r.actualUsd <= 0) && r.actualRp > 0) {
                                 r.actualUsd = Number((r.actualRp / kurs).toFixed(4));
@@ -792,7 +799,6 @@
         async function saveGlobalRoutingConfig() {
             try {
                 const kurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
-                // Sinkronkan juga actualRp untuk kompatibilitas
                 Object.values(rangeRules).forEach(r => {
                     r.actualRp = Math.round(Number(r.actualUsd || 0) * kurs);
                 });
@@ -814,20 +820,47 @@
             }
         }
 
+        async function safeFetchJson(url, headers) {
+            const res = await fetch(url, { headers });
+            const text = await res.text();
+            let json = null;
+            try { json = JSON.parse(text); } catch { json = { rawText: text }; }
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${json.message || json.error || text.slice(0, 150)}`);
+            }
+            return json;
+        }
+
         async function syncLiveRangesFromUpstreams(toastOnDone = true) {
             const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
             const defActualUsd = Number(document.getElementById('cfg-default-actual-usd').value || 0.04);
             const defUserRate = Number(document.getElementById('cfg-default-user-rate').value || 450);
 
-            const [resA, resB] = await Promise.allSettled([
-                fetch(`${UPSTREAM_A.base}/liveaccess`, { headers: { 'mauthapi': UPSTREAM_A.key } }).then(r => r.json()),
-                fetch(`${UPSTREAM_B.base}/access_list?limit=30&offset=0`, { headers: { 'mknetwork-key': UPSTREAM_B.key } }).then(r => r.json())
+            const s1Badge = document.getElementById('sync-status-s1');
+            const s2Badge = document.getElementById('sync-status-s2');
+            const debugBox = document.getElementById('mk-debug-box');
+            debugBox.classList.add('hidden');
+            debugBox.textContent = '';
+
+            s1Badge.textContent = '2oo9: Memuat...';
+            s2Badge.textContent = 'MK: Memuat...';
+
+            const [resA, resB_access, resB_radar] = await Promise.allSettled([
+                safeFetchJson(`${UPSTREAM_A.base}/liveaccess`, { 'mauthapi': UPSTREAM_A.key }),
+                safeFetchJson(`${UPSTREAM_B.base}/access_list?limit=20&offset=0`, { 'mknetwork-key': UPSTREAM_B.key }),
+                safeFetchJson(`${UPSTREAM_B.base}/radar?limit=25&charts=true`, { 'mknetwork-key': UPSTREAM_B.key })
             ]);
 
+            let s1Count = 0;
+            let s2Count = 0;
+            const mkErrors = [];
+
+            // 1. Range dari 2oo9
             if (resA.status === 'fulfilled' && Array.isArray(resA.value?.data?.services)) {
                 resA.value.data.services.forEach(srv => {
                     (srv.ranges || []).forEach(rng => {
                         const key = rng.toUpperCase();
+                        s1Count++;
                         if (!rangeRules[key]) {
                             rangeRules[key] = {
                                 range: key,
@@ -843,13 +876,18 @@
                         }
                     });
                 });
+                s1Badge.textContent = `2oo9: ${s1Count} range`;
+            } else {
+                s1Badge.textContent = `2oo9: Error (${resA.reason?.message || 'Kosong'})`;
             }
 
-            if (resB.status === 'fulfilled') {
-                const mkArr = extractArray(resB.value, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results']);
+            // 2. Range dari MK /access_list
+            if (resB_access.status === 'fulfilled') {
+                const mkArr = extractRouteObjects(resB_access.value, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
                 mkArr.forEach(item => {
-                    const rng = (typeof item === 'string' ? item : (item.range || item.prefix || item.number_range || '')).toUpperCase();
+                    const rng = String(item.range || item.prefix || item.number_range || item.rid || item.pattern || '').trim().toUpperCase();
                     if (!rng) return;
+                    s2Count++;
 
                     const rawUsd = Number(item.rate || item.payout || item.price || item.usd || item.cost || 0);
                     const actualUsd = rawUsd > 0 ? rawUsd : 0.0150;
@@ -869,12 +907,74 @@
                     } else {
                         if (rangeRules[rng].source === '2oo9') rangeRules[rng].source = '2oo9 + MK';
                         if (rawUsd > 0) rangeRules[rng].actualUsd = rawUsd;
+                        if (info && (!rangeRules[rng].info || rangeRules[rng].info === 'MK Route')) rangeRules[rng].info = info;
+                    }
+                });
+
+                if (mkArr.length === 0) {
+                    mkErrors.push('MK /access_list mengembalikan 0 item. Raw JSON: ' + JSON.stringify(resB_access.value).slice(0, 300));
+                }
+            } else {
+                mkErrors.push('MK /access_list gagal: ' + (resB_access.reason?.message || 'CORS / Network Error'));
+            }
+
+            // 3. Tambahan Range dari MK /radar (jika ada range aktif yang belum masuk access_list)
+            if (resB_radar.status === 'fulfilled') {
+                const radarArr = extractRouteObjects(resB_radar.value, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
+                radarArr.forEach(item => {
+                    const rng = String(item.range || item.prefix || item.number_range || item.rid || '').trim().toUpperCase();
+                    if (!rng) return;
+                    if (!rangeRules[rng]) {
+                        s2Count++;
+                        const rawUsd = Number(item.rate || item.payout || item.price || item.usd || 0);
+                        const actualUsd = rawUsd > 0 ? rawUsd : 0.0150;
+                        const actualRpEquiv = Math.round(actualUsd * usdKurs);
+                        const info = [item.country, item.operator, item.sid || item.service].filter(Boolean).join(' • ');
+
+                        rangeRules[rng] = {
+                            range: rng,
+                            cleanKey: normalizeRangeKey(rng),
+                            source: 'MK',
+                            info: info || 'MK Radar',
+                            actualUsd: actualUsd,
+                            userRp: Math.min(defUserRate, Math.max(50, actualRpEquiv - 50)),
+                            target: 'auto'
+                        };
                     }
                 });
             }
 
+            if (s2Count > 0) {
+                s2Badge.textContent = `MK: ${s2Count} range`;
+                s2Badge.className = 'px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-semibold';
+            } else {
+                s2Badge.textContent = `MK: 0 range`;
+                s2Badge.className = 'px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-semibold';
+            }
+
+            if (mkErrors.length > 0 && s2Count === 0) {
+                debugBox.classList.remove('hidden');
+                debugBox.textContent = mkErrors.join(' | ');
+            }
+
             renderRangeTable();
-            if (toastOnDone) showToast(`🔄 Range live ditarik (${Object.keys(rangeRules).length} total range).`);
+            if (toastOnDone) showToast(`🔄 Sync selesai (2oo9: ${s1Count}, MK: ${s2Count} range).`);
+        }
+
+        // Khusus mencari array berisi object rute (tidak salah pilih array string seperti countries[])
+        function extractRouteObjects(obj, keys = []) {
+            if (!obj) return [];
+            const isValidRouteList = (arr) => Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'object' && arr[0] !== null;
+
+            if (isValidRouteList(obj)) return obj;
+            for (const k of keys) if (isValidRouteList(obj[k])) return obj[k];
+            if (obj.data && typeof obj.data === 'object') {
+                if (isValidRouteList(obj.data)) return obj.data;
+                for (const k of keys) if (isValidRouteList(obj.data[k])) return obj.data[k];
+                for (const v of Object.values(obj.data)) if (isValidRouteList(v)) return v;
+            }
+            for (const v of Object.values(obj)) if (isValidRouteList(v)) return v;
+            return [];
         }
 
         function addManualRangeRule() {
@@ -914,15 +1014,21 @@
         function renderRangeTable() {
             const tbody = document.getElementById('range-rules-tbody');
             const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
+            const srvFilter = document.getElementById('range-server-filter')?.value || 'all';
             const filter = (document.getElementById('range-table-filter')?.value || '').toLowerCase();
-            const items = Object.values(rangeRules).filter(r =>
-                r.range.toLowerCase().includes(filter) ||
-                (r.info || '').toLowerCase().includes(filter) ||
-                (r.source || '').toLowerCase().includes(filter)
-            );
+
+            const items = Object.values(rangeRules).filter(r => {
+                const matchText = r.range.toLowerCase().includes(filter) ||
+                    (r.info || '').toLowerCase().includes(filter) ||
+                    (r.source || '').toLowerCase().includes(filter);
+                if (!matchText) return false;
+                if (srvFilter === '2oo9') return (r.source || '').includes('2oo9');
+                if (srvFilter === 'MK') return (r.source || '').includes('MK');
+                return true;
+            });
 
             if (items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada range yang cocok.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada range yang cocok untuk filter ini.</td></tr>`;
                 return;
             }
 
@@ -1035,19 +1141,6 @@
         }
 
         // ==================== UTILITAS ====================
-        function extractArray(obj, keys = []) {
-            if (!obj) return [];
-            if (Array.isArray(obj)) return obj;
-            for (const k of keys) if (Array.isArray(obj[k])) return obj[k];
-            if (obj.data && typeof obj.data === 'object') {
-                if (Array.isArray(obj.data)) return obj.data;
-                for (const k of keys) if (Array.isArray(obj.data[k])) return obj.data[k];
-                for (const v of Object.values(obj.data)) if (Array.isArray(v)) return v;
-            }
-            for (const v of Object.values(obj)) if (Array.isArray(v)) return v;
-            return [];
-        }
-
         function normalizeRangeKey(str) {
             return String(str || '').trim().toUpperCase().replace(/X+$/gi, '').replace(/[^0-9A-Z]/g, '');
         }
