@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasundanSMS - Panel OTP & Revenue</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+    <!-- ==================== LOADING OVERLAY AWAL ==================== -->
+    <div id="auth-loading" class="fixed inset-0 z-50 bg-slate-100 flex flex-col items-center justify-center">
+        <div class="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-3"></div>
+        <p class="text-xs font-semibold text-slate-500">Memeriksa sesi akun...</p>
+    </div>
+
+    <!-- ==================== HALAMAN LOGIN & DAFTAR ==================== -->
+    <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
+        <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-5">
+            <!-- Brand -->
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center text-white font-bold text-2xl mx-auto shadow-md shadow-emerald-600/20">P</div>
+                <h1 class="text-xl font-bold text-slate-900">Pasundan<span class="text-emerald-600">SMS</span></h1>
+                <p class="text-xs text-slate-500">Masuk atau daftar untuk menerima SMS & mengelola pendapatan pribadi Anda.</p>
+            </div>
+
+            <!-- Tombol Login / Daftar Cepat dengan Google -->
+            <button type="button" id="btn-google-auth" onclick="handleGoogleLogin()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 flex items-center justify-center space-x-2.5 shadow-sm transition active:scale-[0.99]">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Lanjutkan dengan Google</span>
+            </button>
+
+            <div class="relative flex items-center py-1">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="flex-shrink mx-3 text-[11px] font-semibold uppercase text-slate-400">atau pakai email</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <!-- Switcher Login / Daftar -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button onclick="switchAuthMode('login')" id="auth-tab-login" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-sm transition">Masuk</button>
+                <button onclick="switchAuthMode('register')" id="auth-tab-register" class="py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition">Daftar Akun</button>
+            </div>
+
+            <!-- Error Alert -->
+            <div id="auth-error" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl"></div>
+
+            <!-- Form Login -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                    <input type="email" id="login-email" required placeholder="email@contoh.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <button type="submit" id="btn-login" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-emerald-600/20 transition">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+
+            <!-- Form Daftar -->
+            <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Username</label>
+                    <input type="text" id="reg-name" required minlength="3" placeholder="Contoh: KangAsep" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                    <input type="email" id="reg-email" required placeholder="email@contoh.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min. 6 karakter)</label>
+                    <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <button type="submit" id="btn-register" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-blue-600/20 transition">
+                    Daftar Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== DASHBOARD SHELL (SETELAH LOGIN) ==================== -->
+    <div id="app-shell" class="hidden flex h-screen overflow-hidden">
+        
+        <!-- SIDEBAR DRAWER -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col">
+            <div class="flex items-center justify-between h-16 px-6 bg-slate-950 border-b border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white font-bold">P</div>
+                    <span class="font-bold text-lg text-white tracking-tight">Pasundan<span class="text-emerald-400">SMS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Revenue Card Pribadi -->
+            <div class="p-4 m-4 rounded-xl bg-slate-800/80 border border-slate-700">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                    <span>Pendapatan Anda</span>
+                    <span class="text-emerald-400 font-semibold">Privat</span>
+                </div>
+                <div id="sidebar-revenue" class="text-xl font-bold text-white mb-1">Rp 0</div>
+                <div class="text-[11px] text-slate-400 mb-3">OTP Masuk: <strong id="sidebar-hits" class="text-slate-200">0 SMS</strong></div>
+                <button onclick="switchTab('withdraw')" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center">
+                    Tarik Pendapatan (Withdraw)
+                </button>
+            </div>
+
+            <!-- Menu Navigasi Drawer -->
+            <nav class="flex-1 px-3 space-y-1 overflow-y-auto">
+                <button onclick="switchTab('order')" id="nav-order" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-blue-600/15 text-blue-400 border border-blue-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    <span>Ambil Nomor</span>
+                </button>
+
+                <button onclick="switchTab('console')" id="nav-console" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span>Console</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-500/20 text-emerald-400 rounded">LIVE</span>
+                </button>
+
+                <button onclick="switchTab('history')" id="nav-history" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span>Success OTP & Log</span>
+                </button>
+
+                <button onclick="switchTab('withdraw')" id="nav-withdraw" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span>Tarik Dana (Withdraw)</span>
+                </button>
+
+                <button onclick="switchTab('api')" id="nav-api" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    <span>API & Webhook</span>
+                </button>
+            </nav>
+
+            <!-- Status & Logout -->
+            <div class="p-4 border-t border-slate-800 text-xs text-slate-500 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span>Status Gateway:</span>
+                    <span id="gw-conn-badge" class="flex items-center text-emerald-400">
+                        <span class="w-2 h-2 bg-emerald-400 rounded-full mr-1.5 animate-pulse"></span> Online
+                    </span>
+                </div>
+                <button onclick="handleLogout()" class="w-full py-2 px-3 bg-slate-800 hover:bg-red-600/20 hover:text-red-400 text-slate-400 rounded-lg font-semibold transition text-left flex items-center justify-between">
+                    <span>Keluar (Logout)</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            
+            <!-- TOP NAVBAR -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0">
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <h1 id="page-title" class="text-lg font-bold text-slate-800">Ambil Nomor</h1>
+                </div>
+
+                <div class="flex items-center space-x-3 sm:space-x-4">
+                    <div class="hidden sm:flex items-center bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-500 mr-2">SMS Masuk:</span>
+                        <span id="header-hits" class="text-sm font-bold text-slate-800">0</span>
+                    </div>
+                    <div class="flex items-center bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                        <span class="text-xs text-emerald-700 mr-2">Pendapatan:</span>
+                        <span id="header-revenue" class="text-sm font-bold text-emerald-700">Rp 0</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div id="user-avatar" class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">P</div>
+                        <span id="user-display-name" class="hidden md:inline text-sm font-medium text-slate-700">Partner</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SCROLLABLE MAIN AREA -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- ==================== TAB 1: AMBIL NOMOR ==================== -->
+                <div id="tab-order" class="space-y-6">
+
+                    <div class="grid lg:grid-cols-12 gap-6">
+                        
+                        <!-- KIRI: PANEL INPUT PREFIX / RANGE (7 Cols) -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+                            
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                                <div>
+                                    <h2 class="font-bold text-base text-slate-800">Ambil Nomor</h2>
+                                    <p class="text-xs text-slate-500">Masukkan prefix atau range nomor untuk mulai menerima SMS.</p>
+                                </div>
+
+                                <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+                                    <button onclick="setInputMode('range')" id="mode-range" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-blue-600 shadow-sm transition">Range</button>
+                                    <button onclick="setInputMode('search')" id="mode-search" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition">Cari</button>
+                                    <button onclick="setInputMode('access')" id="mode-access" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition">Access</button>
+                                </div>
+                            </div>
+
+                            <!-- Panel Mode: Range -->
+                            <div id="panel-mode-range" class="space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Masukkan Prefix / Range</label>
+                                    
+                                    <label class="inline-flex items-center cursor-pointer space-x-2">
+                                        <span class="text-xs font-medium text-slate-600">Auto-Poll OTP (5s)</span>
+                                        <input type="checkbox" id="sync-toggle" checked class="sr-only peer" onchange="toggleAutoPoll()">
+                                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 relative"></div>
+                                    </label>
+                                </div>
+
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-mono font-bold text-lg">#</span>
+                                    <input type="text" id="range-input" value="22501XXX" oninput="onRangeChange()" placeholder="Contoh: 22501XXX atau 2347XXX" class="w-full pl-10 pr-36 py-3.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-lg font-semibold text-slate-800 tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition uppercase">
+                                    <span id="range-rate-badge" class="absolute inset-y-0 right-3 my-auto h-fit px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                                        +Rp 450 / SMS
+                                    </span>
+                                </div>
+
+                                <div id="preset-chips" class="flex flex-wrap items-center gap-2 text-xs"></div>
+                            </div>
+
+                            <!-- Panel Mode: Cari -->
+                            <div id="panel-mode-search" class="hidden space-y-3">
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-600 block">Cari Range / Negara / Layanan</label>
+                                <input type="text" id="search-access-input" placeholder="Ketik nama negara, layanan, atau prefix..." oninput="filterSearchAccess(this.value)" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <div id="search-results-presets" class="grid sm:grid-cols-2 gap-2 pt-1 max-h-48 overflow-y-auto"></div>
+                            </div>
+
+                            <!-- Panel Mode: Access -->
+                            <div id="panel-mode-access" class="hidden space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-600 block">Daftar Rute & Layanan Aktif</label>
+                                    <button onclick="refreshAllCatalogs(true)" class="text-xs font-semibold text-blue-600 hover:underline">↻ Refresh</button>
+                                </div>
+                                <input type="text" id="access-filter-input" oninput="renderUnifiedAccessPanel()" placeholder="Filter negara, layanan, atau range..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <div id="unified-access-container" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                                    <div class="text-xs text-slate-400 py-4 text-center">Memuat daftar rute aktif...</div>
+                                </div>
+                            </div>
+
+                            <!-- Opsi Format -->
+                            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-5">
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="opt-national" onchange="reRenderActiveNumbersFormat()" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                                    <span>National Format</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="opt-remove-plus" checked onchange="reRenderActiveNumbersFormat()" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                                    <span>Remove (+)</span>
+                                </label>
+                            </div>
+
+                            <!-- Action Bar -->
+                            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="text-xs text-slate-500">
+                                    <div class="font-semibold text-slate-700 flex items-center">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>
+                                        <span id="route-match-status">Smart Auto-Routing Aktif</span>
+                                    </div>
+                                    <p class="mt-0.5 text-[11px] text-slate-400">Kecepatan: Normal – 300/min</p>
+                                </div>
+
+                                <button id="btn-get-number" onclick="getNumberSmart()" class="shrink-0 inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] disabled:opacity-60 text-white font-semibold rounded-xl shadow-md shadow-blue-600/20 transition text-sm">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                    Ambil Nomor
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <!-- KANAN: LAYANAN AKTIF TERPADU (5 Cols) -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                                    <div>
+                                        <h3 class="font-bold text-sm text-slate-800 flex items-center">
+                                            <span class="text-amber-500 mr-1.5">⚡</span>
+                                            Layanan Aktif
+                                        </h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Klik tag layanan untuk menampilkan semua range-nya di panel kiri.</p>
+                                    </div>
+                                    <button onclick="refreshAllCatalogs(true)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
+                                        ↻ Refresh
+                                    </button>
+                                </div>
+
+                                <div id="range-services-tags" class="flex flex-wrap gap-2 max-h-56 overflow-y-auto">
+                                    <span class="text-xs text-slate-400">Memuat layanan aktif...</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 space-y-3">
+                                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                                    <div class="text-xs text-slate-600">Ingin melihat traffic hit global?</div>
+                                    <button onclick="switchTab('console')" class="text-xs font-bold text-blue-600 hover:underline">Buka Console →</button>
+                                </div>
+
+                                <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                                    <div class="bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-100">
+                                        <div class="text-[11px] text-emerald-700">Rate / SMS</div>
+                                        <div id="stat-rate-sms" class="text-xs font-bold text-emerald-700 mt-0.5">+Rp 450</div>
+                                    </div>
+                                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                        <div class="text-[11px] text-slate-400">Masa Aktif</div>
+                                        <div class="text-xs font-bold text-slate-800 mt-0.5">15 Menit</div>
+                                    </div>
+                                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                        <div class="text-[11px] text-slate-400">Auto Poll</div>
+                                        <div id="stat-poll-status" class="text-xs font-bold text-blue-600 mt-0.5">Aktif</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- TABEL NOMOR AKTIF PRIBADI & KOTAK MASUK SMS -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-bold text-base text-slate-800">Nomor Saya & Kotak Masuk OTP</h2>
+                                <p class="text-xs text-slate-500">Hanya menampilkan nomor dan SMS yang dialokasikan ke akun Anda.</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="checkAllOtpsNow(true)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold transition">
+                                    ↻ Cek OTP Sekarang
+                                </button>
+                                <span id="active-count" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+                                    0 Nomor
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                                        <th class="py-3 px-4">ID / Waktu</th>
+                                        <th class="py-3 px-4">Negara & Operator</th>
+                                        <th class="py-3 px-4">Nomor</th>
+                                        <th class="py-3 px-4">Pesan OTP Masuk</th>
+                                        <th class="py-3 px-4">Pendapatan</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="active-orders-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                                            Belum ada nomor yang diambil. Masukkan prefix/range di atas lalu klik <strong>Ambil Nomor</strong>.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ==================== TAB 2: CONSOLE GABUNGAN ==================== -->
+                <div id="tab-console" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="font-bold text-base text-slate-800 flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+                                    Global Live Console
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Feed menyatu otomatis dari seluruh rute berdasarkan waktu masuk terbaru. Klik Range untuk langsung memakainya.</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="console-last-sync" class="text-[11px] text-slate-400 mr-1">Auto-sync: 5s</span>
+                                <input type="text" id="console-filter" oninput="renderUnifiedConsole()" placeholder="Filter negara, layanan, range..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button onclick="fetchUnifiedConsole(true)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition">
+                                    ↻ Refresh
+                                </button>
+                                <span id="console-count" class="px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">
+                                    0 hits
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                                        <th class="py-3 px-4">Waktu Masuk</th>
+                                        <th class="py-3 px-4">Layanan / Negara</th>
+                                        <th class="py-3 px-4">Range</th>
+                                        <th class="py-3 px-4">Pesan SMS</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="console-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <tr>
+                                        <td colspan="5" class="py-8 text-center text-slate-400 text-sm">Memuat live console...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 3: SUCCESS OTP & LOG PRIBADI ==================== -->
+                <div id="tab-history" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-bold text-base text-slate-800">Riwayat OTP Sukses (Pribadi)</h2>
+                                <p class="text-xs text-slate-500">Tersimpan privat di akun Anda dan aman di seluruh perangkat.</p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <button onclick="checkAllOtpsNow(true)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition">
+                                    ↻ Sync Ulang
+                                </button>
+                                <div class="text-right">
+                                    <span class="text-xs text-slate-500 block">Akumulasi Revenue</span>
+                                    <span id="log-total-revenue" class="font-bold text-emerald-600 text-base">Rp 0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                                        <th class="py-3 px-4">Waktu</th>
+                                        <th class="py-3 px-4">Ref ID</th>
+                                        <th class="py-3 px-4">Nomor</th>
+                                        <th class="py-3 px-4">Pesan Masuk</th>
+                                        <th class="py-3 px-4">Komisi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <tr>
+                                        <td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada OTP sukses yang tercatat.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 4: WITHDRAW PENDAPATAN ==================== -->
+                <div id="tab-withdraw" class="hidden max-w-3xl space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                            <div>
+                                <h2 class="font-bold text-lg text-slate-800">Tarik Pendapatan (Withdraw)</h2>
+                                <p class="text-xs text-slate-500">Cairkan komisi pribadi Anda dari SMS yang berhasil masuk.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 block">Tersedia Ditarik</span>
+                                <span id="wd-available-revenue" class="text-lg font-bold text-emerald-600">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pencairan</label>
+                                <select id="wd-method" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option>DANA / OVO / GoPay</option>
+                                    <option>Transfer Bank (BCA / Mandiri / BRI)</option>
+                                    <option>USDT (TRC20 / BEP20)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Rekening / E-Wallet / Wallet</label>
+                                <input type="text" id="wd-account" placeholder="Contoh: 081234567890 a/n Partner" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal Penarikan</label>
+                                <input type="number" id="wd-amount" value="1000" min="450" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <button id="btn-withdraw" onclick="processWithdraw()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
+                                Ajukan Penarikan Dana
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200">
+                            <h3 class="font-bold text-sm text-slate-800">Riwayat Penarikan Anda</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                                        <th class="py-2.5 px-4">Waktu</th>
+                                        <th class="py-2.5 px-4">Metode & Tujuan</th>
+                                        <th class="py-2.5 px-4">Nominal</th>
+                                        <th class="py-2.5 px-4">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="withdraw-tbody" class="divide-y divide-slate-100 text-xs">
+                                    <tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada riwayat penarikan.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 5: API & WEBHOOK (WHITELABEL) ==================== -->
+                <div id="tab-api" class="hidden max-w-3xl space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                        <div>
+                            <h2 class="font-bold text-lg text-slate-800 mb-1">API & Webhook Partner</h2>
+                            <p class="text-xs text-slate-500">Gunakan API Key pribadi akun Anda untuk integrasi bot atau aplikasi.</p>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-semibold text-slate-700 block mb-1.5">Partner API Key</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" readonly id="partner-api-key" value="pk_live_pasundan_loading" class="w-full px-3 py-2 bg-slate-100 border border-slate-300 rounded-lg font-mono text-xs text-slate-700">
+                                <button onclick="copyText(document.getElementById('partner-api-key').value)" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shrink-0">Copy Key</button>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+                            <div class="text-xs font-bold text-slate-800">Contoh Request Ambil Nomor</div>
+                            <pre class="bg-slate-900 text-slate-300 p-3 rounded-lg font-mono text-xs overflow-x-auto">POST /api/v1/number/allocate
+Authorization: Bearer YOUR_PARTNER_KEY
+
+{
+  "range": "22501XXX"
+}</pre>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+                            <div class="text-xs font-bold text-slate-800">Contoh Webhook SMS Masuk</div>
+                            <pre class="bg-slate-900 text-slate-300 p-3 rounded-lg font-mono text-xs overflow-x-auto">{
+  "event": "sms.received",
+  "ref_id": "NUM-1001",
+  "number": "22501482910",
+  "message": "Your code is 849201",
+  "revenue": 450
+}</pre>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center space-x-2 max-w-sm">
+        <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <!-- JAVASCRIPT MODULE + FIREBASE AUTH (EMAIL & GOOGLE) + FIRESTORE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            signOut,
+            GoogleAuthProvider,
+            signInWithPopup
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            addDoc,
+            deleteDoc,
+            collection,
+            query,
+            orderBy,
+            limit,
+            onSnapshot,
+            runTransaction,
+            increment
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        // --- KONFIGURASI FIREBASE USER ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQrFmuUhmN4DN2RXnkLA_Q__g8KRZoOHE",
+            authDomain: "pasundansms.firebaseapp.com",
+            projectId: "pasundansms",
+            storageBucket: "pasundansms.firebasestorage.app",
+            messagingSenderId: "534501884627",
+            appId: "1:534501884627:web:a3378994d0dd504bc5ca26"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        // --- KONFIGURASI UPSTREAM INTERNAL ---
+        const UPSTREAM_A = {
+            base: 'https://api.2oo9.cloud/MXS47FLFX0U/tness/@public/api',
+            key: 'MEE8RE4EMOI'
+        };
+        const UPSTREAM_B = {
+            base: 'https://v1mknetwork.com/api/v3/public',
+            key: 'ac25788f383c21299329f85d'
+        };
+
+        // --- STATE USER & APLIKASI ---
+        let currentUser = null;
+        let unsubUser = null;
+        let unsubAlloc = null;
+        let unsubHistory = null;
+        let unsubWithdraw = null;
+
+        let currentTab = 'order';
+        let totalRevenue = 0;
+        let totalHits = 0;
+        let currentRatePerSms = 450;
+
+        let allocatedNumbers = [];
+        let allOtpHistory = [];
+        let withdrawHistory = [];
+        let seenOtpIds = new Set();
+
+        let unifiedServiceMap = {};
+        let unifiedRoutes = [];
+        let routeIndex = {};
+        let unifiedConsoleHits = [];
+        let selectedServiceName = null;
+        let firstSeenHitTime = {};
+
+        let rawA_services = [];
+        let rawA_console = [];
+        let rawA_otps = [];
+        let rawB_access = [];
+        let rawB_radar = [];
+
+        let pollTimer = null;
+        let catalogsLoaded = false;
+
+        // ==================== AUTHENTICATION FLOW ====================
+        onAuthStateChanged(auth, async (user) => {
+            document.getElementById('auth-loading').classList.add('hidden');
+
+            if (!user) {
+                currentUser = null;
+                cleanupUserSession();
+                document.getElementById('app-shell').classList.add('hidden');
+                document.getElementById('auth-screen').classList.remove('hidden');
+                return;
+            }
+
+            currentUser = user;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            const name = user.displayName || (user.email ? user.email.split('@')[0] : 'Partner');
+            document.getElementById('user-display-name').textContent = name;
+            document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('partner-api-key').value = `pk_live_${user.uid.slice(0, 14)}`;
+
+            await ensureUserDoc(user);
+            subscribeUserFirestore(user.uid);
+
+            onRangeChange();
+            if (!catalogsLoaded) {
+                catalogsLoaded = true;
+                refreshAllCatalogs(false);
+            }
+            startAutoPoll();
+        });
+
+        async function ensureUserDoc(user) {
+            const userRef = doc(db, 'users', user.uid);
+            const snap = await getDoc(userRef);
+            if (!snap.exists()) {
+                await setDoc(userRef, {
+                    name: user.displayName || (user.email ? user.email.split('@')[0] : 'Partner'),
+                    email: user.email || '',
+                    revenue: 0,
+                    totalHits: 0,
+                    createdAtMs: Date.now()
+                });
+            }
+        }
+
+        function subscribeUserFirestore(uid) {
+            unsubUser = onSnapshot(doc(db, 'users', uid), (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    totalRevenue = Number(data.revenue || 0);
+                    totalHits = Number(data.totalHits || 0);
+                    updateRevenueUI();
+                }
+            });
+
+            const qAlloc = query(collection(db, 'users', uid, 'allocations'), orderBy('createdAtMs', 'desc'), limit(50));
+            unsubAlloc = onSnapshot(qAlloc, (snapshot) => {
+                const oldMap = {};
+                allocatedNumbers.forEach(a => { oldMap[a.publicId] = a.otps || []; });
+
+                allocatedNumbers = snapshot.docs.map(d => {
+                    const data = d.data();
+                    return {
+                        ...data,
+                        docId: d.id,
+                        otps: data.otps || oldMap[data.publicId] || []
+                    };
+                });
+
+                attachHistoryToAllocations();
+                renderAllocatedNumbers();
+            });
+
+            const qHist = query(collection(db, 'users', uid, 'otp_history'), orderBy('ts', 'desc'), limit(100));
+            unsubHistory = onSnapshot(qHist, (snapshot) => {
+                allOtpHistory = snapshot.docs.map(d => {
+                    const data = d.data();
+                    seenOtpIds.add(d.id);
+                    return { id: d.id, ...data };
+                });
+                attachHistoryToAllocations();
+                renderAllocatedNumbers();
+                renderSuccessOtpHistory();
+            });
+
+            const qWd = query(collection(db, 'users', uid, 'withdrawals'), orderBy('createdAtMs', 'desc'), limit(30));
+            unsubWithdraw = onSnapshot(qWd, (snapshot) => {
+                withdrawHistory = snapshot.docs.map(d => d.data());
+                renderWithdrawHistory();
+            });
+        }
+
+        function attachHistoryToAllocations() {
+            allocatedNumbers.forEach(item => {
+                const targetClean = (item.no_plus_number || '').replace(/\D/g, '');
+                const matched = allOtpHistory.filter(h => {
+                    const hNum = (h.number || '').replace(/\D/g, '');
+                    return (h.refId === item.publicId) || (targetClean && hNum === targetClean && h.ts >= (item.createdAtMs - 60000));
+                });
+                item.otps = matched;
+            });
+        }
+
+        function cleanupUserSession() {
+            if (pollTimer) clearInterval(pollTimer);
+            if (unsubUser) unsubUser();
+            if (unsubAlloc) unsubAlloc();
+            if (unsubHistory) unsubHistory();
+            if (unsubWithdraw) unsubWithdraw();
+
+            totalRevenue = 0;
+            totalHits = 0;
+            allocatedNumbers = [];
+            allOtpHistory = [];
+            withdrawHistory = [];
+            seenOtpIds.clear();
+            updateRevenueUI();
+        }
+
+        function switchAuthMode(mode) {
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('hidden');
+            if (mode === 'login') {
+                document.getElementById('form-login').classList.remove('hidden');
+                document.getElementById('form-register').classList.add('hidden');
+                document.getElementById('auth-tab-login').className = 'py-2 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-sm transition';
+                document.getElementById('auth-tab-register').className = 'py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition';
+            } else {
+                document.getElementById('form-login').classList.add('hidden');
+                document.getElementById('form-register').classList.remove('hidden');
+                document.getElementById('auth-tab-register').className = 'py-2 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-sm transition';
+                document.getElementById('auth-tab-login').className = 'py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition';
+            }
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        async function handleGoogleLogin() {
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('hidden');
+            const btn = document.getElementById('btn-google-auth');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="text-xs">Membuka Google Sign-In...</span>`;
+
+            try {
+                const res = await signInWithPopup(auth, googleProvider);
+                await ensureUserDoc(res.user);
+                showToast('🎉 Berhasil masuk dengan Google!');
+            } catch (err) {
+                let msg = err.message;
+                if (err.code === 'auth/popup-closed-by-user') msg = 'Jendela login Google ditutup sebelum selesai.';
+                else if (err.code === 'auth/unauthorized-domain') msg = 'Domain belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).';
+                else if (err.code === 'auth/operation-not-allowed') msg = 'Login Google belum diaktifkan di Firebase Console (Authentication → Sign-in method).';
+                showAuthError(msg);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login');
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (err) {
+                showAuthError('Login gagal: ' + (err.code === 'auth/invalid-credential' ? 'Email atau password salah.' : err.message));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Masuk ke Dashboard';
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-password').value;
+            const btn = document.getElementById('btn-register');
+            btn.disabled = true;
+            btn.textContent = 'Mendaftarkan...';
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                await updateProfile(cred.user, { displayName: name });
+                await setDoc(doc(db, 'users', cred.user.uid), {
+                    name: name,
+                    email: email,
+                    revenue: 0,
+                    totalHits: 0,
+                    createdAtMs: Date.now()
+                });
+                showToast('🎉 Akun berhasil dibuat!');
+            } catch (err) {
+                let msg = err.message;
+                if (err.code === 'auth/email-already-in-use') msg = 'Email sudah terdaftar. Silakan masuk.';
+                else if (err.code === 'auth/weak-password') msg = 'Password minimal 6 karakter.';
+                showAuthError(msg);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Daftar Sekarang';
+            }
+        }
+
+        async function handleLogout() {
+            await signOut(auth);
+            showToast('👋 Anda telah keluar.');
+        }
+
+        // ==================== HELPER EXTRACTOR & PARSER WAKTU ====================
+        function extractArray(obj, keys = []) {
+            if (!obj) return [];
+            if (Array.isArray(obj)) return obj;
+            for (const k of keys) {
+                if (Array.isArray(obj[k])) return obj[k];
+            }
+            if (obj.data && typeof obj.data === 'object') {
+                if (Array.isArray(obj.data)) return obj.data;
+                for (const k of keys) {
+                    if (Array.isArray(obj.data[k])) return obj.data[k];
+                }
+                for (const val of Object.values(obj.data)) {
+                    if (Array.isArray(val)) return val;
+                }
+            }
+            for (const val of Object.values(obj)) {
+                if (Array.isArray(val)) return val;
+            }
+            return [];
+        }
+
+        function parseTimestampMs(val) {
+            if (val === null || val === undefined || val === '') return 0;
+
+            if (typeof val === 'number') {
+                if (val > 1e15) return Math.floor(val / 1000);
+                return val < 1e12 ? val * 1000 : val;
+            }
+
+            const str = String(val).trim();
+            if (!str) return 0;
+
+            if (/^\d+(\.\d+)?$/.test(str)) {
+                const num = Number(str);
+                if (num > 1e15) return Math.floor(num / 1000);
+                return num < 1e12 ? num * 1000 : num;
+            }
+
+            const lower = str.toLowerCase();
+            if (lower === 'just now' || lower === 'baru saja' || lower === 'now') return Date.now();
+            const relMatch = lower.match(/^(\d+)\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days)\s*(ago)?$/i);
+            if (relMatch) {
+                const amount = parseInt(relMatch[1], 10);
+                const unit = relMatch[2][0];
+                let mult = 1000;
+                if (unit === 'm') mult = 60 * 1000;
+                else if (unit === 'h') mult = 3600 * 1000;
+                else if (unit === 'd') mult = 86400 * 1000;
+                return Date.now() - (amount * mult);
+            }
+
+            let isoCandidate = str;
+            if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(isoCandidate)) {
+                isoCandidate = isoCandidate.replace(' ', 'T') + 'Z';
+            }
+
+            const parsed = Date.parse(isoCandidate);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function resolveHitTimestamp(h, sigKey) {
+            const rawTime = h.time ?? h.ts ?? h.timestamp ?? h.created_at ?? h.received_at ?? h.hit_at ?? h.date ?? h.updated_at ?? h.time_ms ?? h.time_ago ?? h.ago;
+            const parsed = parseTimestampMs(rawTime);
+            if (parsed > 0) return parsed;
+            if (!firstSeenHitTime[sigKey]) firstSeenHitTime[sigKey] = Date.now();
+            return firstSeenHitTime[sigKey];
+        }
+
+        function normalizeRangeKey(str) {
+            return String(str || '').trim().toUpperCase().replace(/X+$/gi, '').replace(/[^0-9A-Z]/g, '');
+        }
+
+        function formatRp(num) {
+            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+        }
+
+        function formatTime(val) {
+            const ms = parseTimestampMs(val);
+            if (!ms) return '-';
+            return new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function updateRevenueUI() {
+            document.getElementById('sidebar-revenue').textContent = formatRp(totalRevenue);
+            document.getElementById('header-revenue').textContent = formatRp(totalRevenue);
+            document.getElementById('wd-available-revenue').textContent = formatRp(totalRevenue);
+            document.getElementById('log-total-revenue').textContent = formatRp(totalRevenue);
+
+            document.getElementById('sidebar-hits').textContent = `${totalHits} SMS`;
+            document.getElementById('header-hits').textContent = totalHits;
+        }
+
+        function setGatewayOnline(ok) {
+            const el = document.getElementById('gw-conn-badge');
+            if (ok) {
+                el.className = 'flex items-center text-emerald-400';
+                el.innerHTML = `<span class="w-2 h-2 bg-emerald-400 rounded-full mr-1.5 animate-pulse"></span> Online`;
+            } else {
+                el.className = 'flex items-center text-amber-400';
+                el.innerHTML = `<span class="w-2 h-2 bg-amber-400 rounded-full mr-1.5"></span> Terbatas`;
+            }
+        }
+
+        // --- INTERNAL FETCH WRAPPERS ---
+        async function fetchUpstreamA(endpoint, options = {}) {
+            const headers = { 'mauthapi': UPSTREAM_A.key, ...(options.headers || {}) };
+            const res = await fetch(`${UPSTREAM_A.base}${endpoint}`, { ...options, headers });
+            return await res.json();
+        }
+
+        async function fetchUpstreamB(endpoint, options = {}) {
+            const headers = { 'mknetwork-key': UPSTREAM_B.key, ...(options.headers || {}) };
+            const res = await fetch(`${UPSTREAM_B.base}${endpoint}`, { ...options, headers });
+            const text = await res.text();
+            let json = {};
+            try { json = JSON.parse(text); } catch { json = { raw: text }; }
+            if (!res.ok) throw new Error(json.message || json.error || `HTTP ${res.status}`);
+            return json;
+        }
+
+        // --- LOAD & GABUNG KATALOG ---
+        async function refreshAllCatalogs(manual = false) {
+            const results = await Promise.allSettled([
+                fetchUpstreamA('/liveaccess').then(j => {
+                    if (j.meta?.code === 200 && Array.isArray(j.data?.services)) rawA_services = j.data.services;
+                }),
+                fetchUpstreamB('/access_list?limit=30&offset=0').then(j => {
+                    rawB_access = extractArray(j, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
+                }),
+                fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
+                    rawB_radar = extractArray(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
+                })
+            ]);
+
+            setGatewayOnline(results.some(r => r.status === 'fulfilled'));
+            rebuildUnifiedIndex();
+            renderActiveServiceTags();
+            renderPresets();
+            renderUnifiedAccessPanel();
+            filterSearchAccess(document.getElementById('search-access-input')?.value || '');
+            updateRouteMatchIndicator();
+
+            if (manual) showToast(`🔄 Katalog diperbarui (${Object.keys(unifiedServiceMap).length} layanan aktif).`);
+        }
+
+        function extractServiceNames(item) {
+            if (!item || typeof item !== 'object') return [];
+            const raw = item.services || item.sids || item.apps || item.top_services || item.service_list || item.service || item.sid || item.app;
+            if (!raw) return [];
+            if (Array.isArray(raw)) {
+                return raw.map(x => typeof x === 'string' ? x.trim() : (x.name || x.sid || x.service || '')).filter(Boolean);
+            }
+            if (typeof raw === 'string') return raw.split(',').map(s => s.trim()).filter(Boolean);
+            return [];
+        }
+
+        function rebuildUnifiedIndex() {
+            const sMap = {};
+            const rIdx = {};
+            const rList = [];
+
+            const addRouteIndex = (rawRange, backend, metaInfo) => {
+                const clean = normalizeRangeKey(rawRange);
+                if (!clean) return;
+                if (!rIdx[clean]) rIdx[clean] = [];
+                if (!rIdx[clean].some(x => x.backend === backend && x.rawRange === rawRange)) {
+                    rIdx[clean].push({ backend, rawRange, info: metaInfo || '' });
+                }
+            };
+
+            const addServiceRange = (srvName, rawRange, backend, metaInfo) => {
+                if (!srvName || !rawRange) return;
+                const cleanName = srvName.trim();
+                if (!sMap[cleanName]) sMap[cleanName] = [];
+                if (!sMap[cleanName].some(x => x.range === rawRange)) {
+                    sMap[cleanName].push({ range: rawRange, backend, info: metaInfo || '' });
+                }
+            };
+
+            rawA_services.forEach(srv => {
+                const name = srv.sid;
+                (srv.ranges || []).forEach(rng => {
+                    addRouteIndex(rng, 'A', name);
+                    addServiceRange(name, rng, 'A', '');
+                    rList.push({ range: rng, country: 'Global Route', operator: name, health: 'active', services: [name], _backend: 'A' });
+                });
+            });
+
+            rawB_access.forEach(r => {
+                const rng = (typeof r === 'string') ? r : (r.range || r.prefix || r.number_range || r.rid || r.pattern || '');
+                if (!rng) return;
+                const country = r.country || r.country_name || 'International';
+                const op = r.operator || r.network || '-';
+                const info = `${country} • ${op}`;
+                const srvs = extractServiceNames(r);
+
+                addRouteIndex(rng, 'B', info);
+                srvs.forEach(s => addServiceRange(s, rng, 'B', info));
+                rList.push({ range: rng, country, operator: op, health: r.health || 'good', services: srvs, _backend: 'B' });
+            });
+
+            rawB_radar.forEach(h => {
+                const rng = h.range || h.prefix || h.number_range || h.rid || '';
+                const srv = h.sid || h.service || h.service_name || h.app || h.sender || '';
+                const info = [h.country, h.operator].filter(Boolean).join(' • ');
+                if (rng) addRouteIndex(rng, 'B', info);
+                if (srv && rng) addServiceRange(srv, rng, 'B', info);
+            });
+
+            rawA_console.forEach(h => {
+                const rng = h.range || '';
+                const srv = h.sid || '';
+                if (rng) addRouteIndex(rng, 'A', srv);
+                if (srv && rng) addServiceRange(srv, rng, 'A', '');
+            });
+
+            unifiedServiceMap = sMap;
+            routeIndex = rIdx;
+            unifiedRoutes = rList;
+        }
+
+        // --- SMART ROUTING ENGINE ---
+        function resolveTargetBackends(userInput) {
+            const rawUpper = userInput.trim().toUpperCase();
+            const cleanInput = normalizeRangeKey(rawUpper);
+
+            if (selectedServiceName && unifiedServiceMap[selectedServiceName]) {
+                const matchFromService = unifiedServiceMap[selectedServiceName].find(
+                    e => e.range.toUpperCase() === rawUpper || normalizeRangeKey(e.range) === cleanInput
+                );
+                if (matchFromService) {
+                    const primary = matchFromService.backend;
+                    const secondary = primary === 'A' ? 'B' : 'A';
+                    return { order: [primary, secondary], matchedRange: matchFromService.range, reason: 'service-match' };
+                }
+            }
+
+            if (routeIndex[cleanInput] && routeIndex[cleanInput].length > 0) {
+                const primaryEntry = routeIndex[cleanInput][0];
+                const primary = primaryEntry.backend;
+                const secondary = primary === 'A' ? 'B' : 'A';
+                return { order: [primary, secondary], matchedRange: primaryEntry.rawRange, reason: 'exact-prefix' };
+            }
+
+            let bestMatchKey = '';
+            let bestEntry = null;
+            for (const key of Object.keys(routeIndex)) {
+                if (cleanInput.startsWith(key) || key.startsWith(cleanInput)) {
+                    if (key.length > bestMatchKey.length) {
+                        bestMatchKey = key;
+                        bestEntry = routeIndex[key][0];
+                    }
+                }
+            }
+
+            if (bestEntry) {
+                const primary = bestEntry.backend;
+                const secondary = primary === 'A' ? 'B' : 'A';
+                return { order: [primary, secondary], matchedRange: bestEntry.rawRange, reason: 'longest-prefix' };
+            }
+
+            const preferB = rawUpper.includes('XXX') && cleanInput.length >= 6;
+            return { order: preferB ? ['B', 'A'] : ['A', 'B'], matchedRange: rawUpper, reason: 'smart-fallback' };
+        }
+
+        function updateRouteMatchIndicator() {
+            const raw = document.getElementById('range-input').value.trim();
+            const el = document.getElementById('route-match-status');
+            if (!raw) { el.textContent = 'Smart Auto-Routing Siap'; return; }
+            const res = resolveTargetBackends(raw);
+            if (res.reason === 'exact-prefix' || res.reason === 'service-match') {
+                el.textContent = 'Rute Terverifikasi • Siap Dialokasikan';
+            } else if (res.reason === 'longest-prefix') {
+                el.textContent = `Prefix Cocok (${res.matchedRange}) • Auto-Route Aktif`;
+            } else {
+                el.textContent = 'Smart Auto-Routing & Failover Aktif';
+            }
+        }
+
+        // --- EKSEKUSI AMBIL NOMOR & SIMPAN PRIVAT KE FIRESTORE ---
+        async function tryAllocateOnBackend(backend, rawInput, matchedRange) {
+            if (backend === 'A') {
+                const rid = normalizeRangeKey(rawInput);
+                const json = await fetchUpstreamA('/getnum', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rid: rid })
+                });
+
+                if (json.meta && json.meta.code === 200 && json.data) {
+                    const d = json.data;
+                    return {
+                        _backend: 'A',
+                        _internalRef: rid,
+                        full_number: d.full_number,
+                        national_number: d.national_number,
+                        no_plus_number: d.no_plus_number,
+                        country: d.country || 'International',
+                        operator: d.operator || '-'
+                    };
+                }
+                throw new Error(json.message || 'Stok kosong');
+            } else {
+                let mkRange = rawInput.trim().toUpperCase();
+                if (!mkRange.includes('X') && matchedRange && normalizeRangeKey(matchedRange) === normalizeRangeKey(mkRange)) {
+                    mkRange = matchedRange;
+                } else if (!mkRange.includes('X') && mkRange.length <= 8) {
+                    mkRange += 'XXX';
+                }
+
+                const json = await fetchUpstreamB('/getnum/number', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ range: mkRange })
+                });
+
+                const d = json.data || json;
+                const reqId = d.request_id || d.id;
+                const rawNum = d.number || d.full_number || d.phone || d.msisdn || '';
+
+                if (rawNum || reqId) {
+                    const noPlus = String(rawNum).replace(/^\+/, '');
+                    return {
+                        _backend: 'B',
+                        _internalRef: reqId,
+                        full_number: noPlus ? '+' + noPlus : String(rawNum),
+                        national_number: d.national_number || noPlus,
+                        no_plus_number: noPlus,
+                        country: d.country || 'International',
+                        operator: d.operator || '-'
+                    };
+                }
+                throw new Error(json.message || json.error || 'Stok kosong');
+            }
+        }
+
+        async function getNumberSmart() {
+            if (!currentUser) return;
+            const rawInput = document.getElementById('range-input').value.trim();
+            if (!rawInput) { showToast('⚠️ Masukkan prefix atau range terlebih dahulu.'); return; }
+
+            const btn = document.getElementById('btn-get-number');
+            btn.disabled = true;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Mengalokasikan...`;
+
+            const plan = resolveTargetBackends(rawInput);
+            let allocated = null;
+
+            for (const backend of plan.order) {
+                try {
+                    allocated = await tryAllocateOnBackend(backend, rawInput, plan.matchedRange);
+                    if (allocated) break;
+                } catch (err) {}
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+
+            if (allocated) {
+                setGatewayOnline(true);
+                const nowMs = Date.now();
+                const publicId = `NUM-${nowMs.toString().slice(-5)}${Math.floor(Math.random() * 90 + 10)}`;
+                const newItem = {
+                    publicId: publicId,
+                    createdAtMs: nowMs,
+                    time: formatTime(nowMs),
+                    range: rawInput.toUpperCase(),
+                    _backend: allocated._backend,
+                    _internalRef: allocated._internalRef || null,
+                    full_number: allocated.full_number,
+                    national_number: allocated.national_number,
+                    no_plus_number: allocated.no_plus_number,
+                    country: allocated.country,
+                    operator: allocated.operator,
+                    rate: currentRatePerSms
+                };
+
+                try {
+                    await setDoc(doc(db, 'users', currentUser.uid, 'allocations', publicId), newItem);
+                    const displayNum = getFormattedNumber(newItem);
+                    showToast(`✅ Nomor pribadi diambil: ${displayNum} (${newItem.country})`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('⚠️ Nomor diambil, namun gagal menyimpan ke Firestore: ' + err.message);
+                }
+            } else {
+                showToast(`❌ Stok nomor habis untuk range ${rawInput.toUpperCase()}. Coba range lain.`);
+            }
+        }
+
+        // --- CREDITING TRANSAKSI AMAN KE FIRESTORE ---
+        async function creditOtpToFirestore(otpDocId, otpPayload) {
+            if (!currentUser) return false;
+            const safeId = String(otpDocId).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
+            if (seenOtpIds.has(safeId)) return false;
+            seenOtpIds.add(safeId);
+
+            const otpRef = doc(db, 'users', currentUser.uid, 'otp_history', safeId);
+            const userRef = doc(db, 'users', currentUser.uid);
+
+            try {
+                const credited = await runTransaction(db, async (tx) => {
+                    const existing = await tx.get(otpRef);
+                    if (existing.exists()) return false;
+
+                    tx.set(otpRef, {
+                        ...otpPayload,
+                        createdAtMs: Date.now()
+                    });
+                    tx.update(userRef, {
+                        revenue: increment(otpPayload.rate),
+                        totalHits: increment(1)
+                    });
+                    return true;
+                });
+                return credited;
+            } catch (err) {
+                console.error('Firestore transaction error:', err);
+                seenOtpIds.delete(safeId);
+                return false;
+            }
+        }
+
+        // --- CEK OTP KHUSUS MILIK USER SAAT INI ---
+        async function checkAllOtpsNow(manual = false) {
+            if (!currentUser) return;
+            await Promise.allSettled([
+                pollBackendAOtps(),
+                pollBackendBOtps()
+            ]);
+            if (manual) showToast('🔄 Data OTP pribadi disinkronkan.');
+        }
+
+        async function pollBackendAOtps() {
+            const aItems = allocatedNumbers.filter(n => n._backend === 'A');
+            if (aItems.length === 0) return;
+
+            try {
+                const json = await fetchUpstreamA('/success-otp');
+                if (json.meta?.code === 200 && Array.isArray(json.data?.otps)) {
+                    rawA_otps = json.data.otps;
+                    let newFound = 0;
+
+                    for (const otp of rawA_otps) {
+                        const otpNum = (otp.number || '').replace(/\D/g, '');
+                        const otpTs = parseTimestampMs(otp.time);
+
+                        const ownerAlloc = aItems.find(item => {
+                            const targetClean = (item.no_plus_number || '').replace(/\D/g, '');
+                            if (!targetClean || !otpNum) return false;
+                            const numMatches = otpNum === targetClean || otpNum.endsWith(targetClean) || targetClean.endsWith(otpNum);
+                            const timeValid = !otpTs || !item.createdAtMs || otpTs >= (item.createdAtMs - 60000);
+                            return numMatches && timeValid;
+                        });
+
+                        if (ownerAlloc) {
+                            const docId = 'A_' + (otp.otp_id || `${otpNum}_${otpTs}`);
+                            const wasCredited = await creditOtpToFirestore(docId, {
+                                refId: ownerAlloc.publicId,
+                                number: ownerAlloc.no_plus_number,
+                                message: otp.message || '',
+                                ts: otpTs || Date.now(),
+                                rate: ownerAlloc.rate || currentRatePerSms
+                            });
+                            if (wasCredited) newFound++;
+                        }
+                    }
+
+                    if (newFound > 0) {
+                        showToast(`📩 ${newFound} OTP baru masuk ke akun Anda! Pendapatan bertambah.`);
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function pollBackendBOtps() {
+            const bItems = allocatedNumbers.filter(n => n._backend === 'B' && n._internalRef);
+            if (bItems.length === 0) return;
+
+            const reqIds = bItems.map(n => n._internalRef).slice(0, 100);
+            try {
+                const json = await fetchUpstreamB('/check/status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ request_ids: reqIds })
+                });
+
+                const entries = extractArray(json, ['items', 'statuses', 'results', 'requests', 'data']);
+                let newFound = 0;
+
+                for (const entry of entries) {
+                    const rId = entry.request_id || entry.id;
+                    const targetItem = bItems.find(x => String(x._internalRef) === String(rId));
+                    const msgs = entry.messages || entry.otps || [];
+                    if (targetItem && Array.isArray(msgs)) {
+                        for (const m of msgs) {
+                            const msgText = m.message || m.text || m.body || m.otp || '';
+                            const uid = 'B_' + (m.sms_id || `${rId}_${msgText.slice(0, 20)}_${m.time || ''}`);
+                            const ts = resolveHitTimestamp(m, uid);
+
+                            const wasCredited = await creditOtpToFirestore(uid, {
+                                refId: targetItem.publicId,
+                                number: targetItem.no_plus_number,
+                                message: msgText,
+                                ts: ts,
+                                rate: targetItem.rate || currentRatePerSms
+                            });
+                            if (wasCredited) newFound++;
+                        }
+                    }
+                }
+
+                if (newFound > 0) {
+                    showToast(`📩 ${newFound} OTP baru masuk ke akun Anda! Pendapatan bertambah.`);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // --- KLIK SERVICE -> TAMPILKAN RANGE-NYA DI SLOT RANGE POPULER ---
+        function selectServiceTag(srvName) {
+            const entries = unifiedServiceMap[srvName] || [];
+            selectedServiceName = srvName;
+            if (entries.length > 0) setPresetRange(entries[0].range);
+            renderActiveServiceTags();
+            renderPresets();
+            showToast(`🎯 Layanan ${srvName} dipilih (${entries.length} range tersedia)`);
+        }
+
+        function clearSelectedService() {
+            selectedServiceName = null;
+            renderActiveServiceTags();
+            renderPresets();
+        }
+
+        function renderPresets() {
+            const container = document.getElementById('preset-chips');
+            const currentVal = document.getElementById('range-input').value.trim().toUpperCase();
+
+            if (selectedServiceName && unifiedServiceMap[selectedServiceName] && unifiedServiceMap[selectedServiceName].length > 0) {
+                const entries = unifiedServiceMap[selectedServiceName];
+                const chipsHtml = entries.map(e => {
+                    const isCurrent = e.range.toUpperCase() === currentVal;
+                    const activeCls = isCurrent
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200';
+                    const titleAttr = e.info ? `title="${escapeHtml(e.info)}"` : '';
+                    return `<button onclick="setPresetRange('${escapeHtml(e.range)}')" ${titleAttr} class="px-2.5 py-1 border rounded-lg font-mono font-semibold transition ${activeCls}">${escapeHtml(e.range)}</button>`;
+                }).join('');
+
+                container.innerHTML = `
+                    <span class="text-slate-600 font-semibold">Range ${escapeHtml(selectedServiceName)}:</span>
+                    ${chipsHtml}
+                    <button onclick="clearSelectedService()" class="px-2 py-1 text-[11px] text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition">✕ Reset</button>
+                `;
+                return;
+            }
+
+            const topFromRoutes = [];
+            for (const r of unifiedRoutes) {
+                if (r.range && !topFromRoutes.includes(r.range)) topFromRoutes.push(r.range);
+                if (topFromRoutes.length >= 5) break;
+            }
+            const defaultList = topFromRoutes.length > 0 ? topFromRoutes : ['22501XXX', '2347XXX', '237XXX', '855XXX', '447404XXX'];
+
+            container.innerHTML = `<span class="text-slate-400 font-medium">Range Populer:</span>` + defaultList.map(rng => {
+                const isCurrent = rng.toUpperCase() === currentVal;
+                const cls = isCurrent
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-slate-100 hover:bg-blue-50 hover:text-blue-600 border-slate-200 text-slate-700';
+                return `<button onclick="setPresetRange('${escapeHtml(rng)}')" class="px-2.5 py-1 border rounded-lg font-mono transition ${cls}">${escapeHtml(rng)}</button>`;
+            }).join('');
+        }
+
+        function renderActiveServiceTags() {
+            const container = document.getElementById('range-services-tags');
+            const serviceNames = Object.keys(unifiedServiceMap).sort((a, b) => unifiedServiceMap[b].length - unifiedServiceMap[a].length);
+
+            if (serviceNames.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400">Belum ada layanan aktif terdeteksi.</span>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            serviceNames.forEach(srvName => {
+                const entries = unifiedServiceMap[srvName];
+                const isSelected = selectedServiceName === srvName;
+                const btn = document.createElement('button');
+                btn.className = isSelected
+                    ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white border border-blue-600 shadow-sm transition'
+                    : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
+                btn.textContent = `${srvName} (${entries.length})`;
+                btn.onclick = () => selectServiceTag(srvName);
+                container.appendChild(btn);
+            });
+        }
+
+        function renderUnifiedAccessPanel() {
+            const container = document.getElementById('unified-access-container');
+            const q = (document.getElementById('access-filter-input')?.value || '').toLowerCase();
+
+            const filtered = unifiedRoutes.filter(r =>
+                (r.country || '').toLowerCase().includes(q) ||
+                (r.operator || '').toLowerCase().includes(q) ||
+                (r.range || '').toLowerCase().includes(q) ||
+                (r.services || []).some(s => s.toLowerCase().includes(q))
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Belum ada rute yang cocok.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            filtered.slice(0, 40).forEach(r => {
+                const srvsHtml = (r.services || []).length > 0
+                    ? `<div class="flex flex-wrap gap-1 mt-1.5">${r.services.slice(0, 5).map(s => `<span class="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded text-[10px] font-semibold">${escapeHtml(s)}</span>`).join('')}${r.services.length > 5 ? `<span class="text-[10px] text-slate-400">+${r.services.length - 5}</span>` : ''}</div>`
+                    : '';
+
+                container.innerHTML += `
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-start justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">${escapeHtml(r.country)} • ${escapeHtml(r.operator)}</div>
+                            <div class="text-[10px] text-slate-500">Status: <span class="font-semibold text-emerald-600">${escapeHtml(r.health)}</span></div>
+                            ${srvsHtml}
+                        </div>
+                        <button onclick="setPresetRange('${escapeHtml(r.range)}'); setInputMode('range');" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-mono text-xs font-bold shrink-0">
+                            ${escapeHtml(r.range)}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        // --- CONSOLE GABUNGAN ---
+        async function fetchUnifiedConsole(manual = false) {
+            await Promise.allSettled([
+                fetchUpstreamA('/console').then(j => {
+                    if (j.meta?.code === 200 && Array.isArray(j.data?.hits)) rawA_console = j.data.hits;
+                }),
+                fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
+                    rawB_radar = extractArray(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
+                })
+            ]);
+
+            const combined = [];
+            const dedupeSet = new Set();
+
+            rawA_console.forEach(h => {
+                const rng = h.range || '-';
+                const label = h.sid || 'SMS';
+                const msg = h.message || '';
+                const sig = `A|${rng}|${label}|${msg}|${h.time || ''}`;
+                if (dedupeSet.has(sig)) return;
+                dedupeSet.add(sig);
+                combined.push({ ts: resolveHitTimestamp(h, sig), label, range: rng, message: msg });
+            });
+
+            rawB_radar.forEach((h, idx) => {
+                const rng = h.range || h.prefix || h.number_range || h.rid || '-';
+                const label = h.sid || h.service || h.service_name || h.app || h.sender ||
+                    (h.country ? `${h.country}${h.operator ? ' (' + h.operator + ')' : ''}` : 'SMS');
+                const msg = h.message || h.masked_message || h.text || h.sms || h.body || h.content || h.otp || '';
+                const sig = `B|${rng}|${label}|${msg}|${h.id || h.sms_id || h.created_at || h.time || idx}`;
+                if (dedupeSet.has(sig)) return;
+                dedupeSet.add(sig);
+                combined.push({ ts: resolveHitTimestamp(h, sig), label, range: rng, message: msg });
+            });
+
+            combined.sort((a, b) => b.ts - a.ts);
+            unifiedConsoleHits = combined;
+
+            const syncEl = document.getElementById('console-last-sync');
+            if (syncEl) syncEl.textContent = `Update: ${formatTime(Date.now())}`;
+
+            rebuildUnifiedIndex();
+            renderUnifiedConsole();
+            if (manual) showToast(`🔄 Console diperbarui (${combined.length} hits).`);
+        }
+
+        function renderUnifiedConsole() {
+            const tbody = document.getElementById('console-tbody');
+            const filterVal = (document.getElementById('console-filter')?.value || '').toLowerCase();
+
+            const filtered = unifiedConsoleHits.filter(h =>
+                h.label.toLowerCase().includes(filterVal) ||
+                h.range.toLowerCase().includes(filterVal) ||
+                h.message.toLowerCase().includes(filterVal)
+            );
+
+            document.getElementById('console-count').textContent = `${filtered.length} hits`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada traffic global yang cocok.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filtered.slice(0, 75).forEach(hit => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">${formatTime(hit.ts)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800 text-xs">${escapeHtml(hit.label)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 font-mono text-xs font-bold rounded">${escapeHtml(hit.range)}</span>
+                        </td>
+                        <td class="py-3 px-4 font-mono text-xs text-slate-600 break-words max-w-md">${escapeHtml(hit.message)}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="useRangeFromConsole('${escapeHtml(hit.range)}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg whitespace-nowrap">
+                                Pakai Range
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function useRangeFromConsole(rangeVal) {
+            if (!rangeVal || rangeVal === '-') return;
+            selectedServiceName = null;
+            setPresetRange(rangeVal);
+            switchTab('order');
+            setInputMode('range');
+            showToast(`🎯 Range ${rangeVal} dipilih dari Console!`);
+        }
+
+        // --- FORMAT & RENDER TABEL ---
+        function onRangeChange() {
+            const val = document.getElementById('range-input').value.trim().toUpperCase();
+            const rid = normalizeRangeKey(val);
+
+            if (rid.startsWith('44')) currentRatePerSms = 750;
+            else if (rid.startsWith('232') || rid.startsWith('234')) currentRatePerSms = 550;
+            else if (rid.startsWith('31')) currentRatePerSms = 700;
+            else if (rid.startsWith('371')) currentRatePerSms = 620;
+            else if (rid.startsWith('62')) currentRatePerSms = 380;
+            else currentRatePerSms = 450;
+
+            document.getElementById('range-rate-badge').textContent = `+${formatRp(currentRatePerSms)} / SMS`;
+            document.getElementById('stat-rate-sms').textContent = `+${formatRp(currentRatePerSms)}`;
+            renderPresets();
+            updateRouteMatchIndicator();
+        }
+
+        function setPresetRange(val) {
+            document.getElementById('range-input').value = val;
+            onRangeChange();
+        }
+
+        function getFormattedNumber(item) {
+            const isNational = document.getElementById('opt-national').checked;
+            const isRemovePlus = document.getElementById('opt-remove-plus').checked;
+
+            if (isNational) return item.national_number || item.no_plus_number;
+            if (isRemovePlus) return item.no_plus_number || item.full_number.replace(/^\+/, '');
+            return item.full_number;
+        }
+
+        function reRenderActiveNumbersFormat() {
+            renderAllocatedNumbers();
+        }
+
+        function renderAllocatedNumbers() {
+            const tbody = document.getElementById('active-orders-tbody');
+            document.getElementById('active-count').textContent = `${allocatedNumbers.length} Nomor`;
+
+            if (allocatedNumbers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                            Belum ada nomor yang diambil. Masukkan prefix/range di atas lalu klik <strong>Ambil Nomor</strong>.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            allocatedNumbers.forEach((item) => {
+                const displayPhone = getFormattedNumber(item);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition align-top';
+
+                let otpHtml = '';
+                if (!item.otps || item.otps.length === 0) {
+                    otpHtml = `
+                        <span class="inline-flex items-center text-xs text-amber-600 font-medium">
+                            <svg class="animate-spin -ml-1 mr-2 h-3.5 w-3.5 text-amber-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                            Menunggu SMS masuk...
+                        </span>`;
+                } else {
+                    otpHtml = item.otps.map(o => {
+                        const codeMatch = (o.message || '').match(/\b\d{4,8}\b/);
+                        const copyVal = codeMatch ? codeMatch[0] : o.message;
+                        return `
+                        <div class="flex items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 mb-1.5 last:mb-0">
+                            <div>
+                                <div class="text-[10px] text-slate-400">${formatTime(o.ts || o.time)}</div>
+                                <div class="font-mono font-bold text-xs text-emerald-800 break-words">${escapeHtml(o.message)}</div>
+                            </div>
+                            <button onclick="copyText('${escapeHtml(copyVal)}')" class="text-xs text-blue-600 hover:underline font-semibold shrink-0">Copy</button>
+                        </div>`;
+                    }).join('');
+                }
+
+                const earned = (item.otps ? item.otps.length : 0) * (item.rate || currentRatePerSms);
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4">
+                        <div class="font-mono text-xs font-bold text-slate-700">${escapeHtml(item.publicId)}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.time)} • ${escapeHtml(item.range)}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-800 text-xs">${escapeHtml(item.country)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(item.operator)}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-mono font-semibold text-slate-800">${displayPhone}</span>
+                            <button onclick="copyText('${displayPhone}')" class="p-1 text-slate-400 hover:text-blue-600" title="Salin Nomor">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 min-w-[230px]">${otpHtml}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="font-bold text-emerald-600">+${formatRp(earned)}</span>
+                        <div class="text-[11px] text-slate-400">${item.otps ? item.otps.length : 0} SMS</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button onclick="removeAllocated('${escapeHtml(item.docId)}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
+                            Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function removeAllocated(docId) {
+            if (!currentUser || !docId) return;
+            try {
+                await deleteDoc(doc(db, 'users', currentUser.uid, 'allocations', docId));
+                showToast('🗑️ Nomor dihapus dari daftar aktif.');
+            } catch (err) {
+                showToast('❌ Gagal menghapus: ' + err.message);
+            }
+        }
+
+        function renderSuccessOtpHistory() {
+            const tbody = document.getElementById('history-tbody');
+            if (allOtpHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada OTP sukses yang tercatat di akun Anda.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            allOtpHistory.forEach(o => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-xs text-slate-500">${formatTime(o.ts)}</td>
+                        <td class="py-3 px-4 font-mono text-[11px] text-slate-500">${escapeHtml(o.refId)}</td>
+                        <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-800">${escapeHtml(o.number)}</td>
+                        <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-700">${escapeHtml(o.message)}</td>
+                        <td class="py-3 px-4 font-bold text-emerald-600">+${formatRp(o.rate)}</td>
+                    </tr>`;
+            });
+        }
+
+        // --- WITHDRAW KE FIRESTORE ---
+        async function processWithdraw() {
+            if (!currentUser) return;
+            const amt = parseInt(document.getElementById('wd-amount').value);
+            const acc = document.getElementById('wd-account').value.trim();
+            const method = document.getElementById('wd-method').value;
+
+            if (!acc) { showToast("⚠️ Masukkan nomor rekening / e-wallet tujuan."); return; }
+            if (!amt || amt < 450) { showToast("⚠️ Minimal penarikan Rp 450."); return; }
+
+            const btn = document.getElementById('btn-withdraw');
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            const userRef = doc(db, 'users', currentUser.uid);
+            const wdColRef = collection(db, 'users', currentUser.uid, 'withdrawals');
+
+            try {
+                await runTransaction(db, async (tx) => {
+                    const userSnap = await tx.get(userRef);
+                    const currentBal = Number(userSnap.data()?.revenue || 0);
+                    if (amt > currentBal) throw new Error('Pendapatan tidak mencukupi.');
+                    tx.update(userRef, { revenue: increment(-amt) });
+                });
+
+                await addDoc(wdColRef, {
+                    method,
+                    account: acc,
+                    amount: amt,
+                    status: 'Diproses',
+                    createdAtMs: Date.now()
+                });
+
+                document.getElementById('wd-account').value = '';
+                showToast(`💸 Penarikan ${formatRp(amt)} ke ${acc} berhasil diajukan!`);
+            } catch (err) {
+                showToast(`❌ ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Ajukan Penarikan Dana';
+            }
+        }
+
+        function renderWithdrawHistory() {
+            const tbody = document.getElementById('withdraw-tbody');
+            if (withdrawHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada riwayat penarikan.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            withdrawHistory.forEach(w => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 text-slate-500">${formatTime(w.createdAtMs)}</td>
+                        <td class="py-2.5 px-4 font-medium text-slate-800">${escapeHtml(w.method)}<div class="text-[11px] text-slate-400">${escapeHtml(w.account)}</div></td>
+                        <td class="py-2.5 px-4 font-bold text-slate-800">${formatRp(w.amount)}</td>
+                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">${escapeHtml(w.status)}</span></td>
+                    </tr>`;
+            });
+        }
+
+        // --- AUTO POLLING 5 DETIK ---
+        function startAutoPoll() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(() => {
+                if (currentUser && document.getElementById('sync-toggle').checked) {
+                    checkAllOtpsNow(false);
+                    if (currentTab === 'console') fetchUnifiedConsole(false);
+                }
+            }, 5000);
+        }
+
+        function toggleAutoPoll() {
+            const active = document.getElementById('sync-toggle').checked;
+            document.getElementById('stat-poll-status').textContent = active ? 'Aktif' : 'Pause';
+            document.getElementById('stat-poll-status').className = active ? 'text-xs font-bold text-blue-600 mt-0.5' : 'text-xs font-bold text-slate-400 mt-0.5';
+        }
+
+        // --- SUB-MODE & SEARCH ---
+        function setInputMode(mode) {
+            ['range', 'search', 'access'].forEach(m => {
+                document.getElementById(`panel-mode-${m}`).classList.add('hidden');
+                document.getElementById(`mode-${m}`).className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition';
+            });
+            document.getElementById(`panel-mode-${mode}`).classList.remove('hidden');
+            document.getElementById(`mode-${mode}`).className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-blue-600 shadow-sm transition';
+
+            if (mode === 'access') renderUnifiedAccessPanel();
+        }
+
+        function filterSearchAccess(query) {
+            const container = document.getElementById('search-results-presets');
+            container.innerHTML = '';
+            const q = query.toLowerCase();
+
+            let list = [];
+            Object.entries(unifiedServiceMap).forEach(([srvName, entries]) => {
+                entries.forEach(e => list.push({ label: `${srvName}${e.info ? ' (' + e.info + ')' : ''}`, range: e.range }));
+            });
+            unifiedRoutes.forEach(r => {
+                list.push({ label: `${r.country} (${r.operator})`, range: r.range });
+            });
+
+            const seen = new Set();
+            const uniqueList = list.filter(item => {
+                const k = item.label + '|' + item.range;
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return item.label.toLowerCase().includes(q) || item.range.toLowerCase().includes(q);
+            });
+
+            uniqueList.slice(0, 12).forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'flex items-center justify-between p-2.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs transition text-left';
+                btn.onclick = () => {
+                    setPresetRange(item.range);
+                    setInputMode('range');
+                };
+                btn.innerHTML = `
+                    <div class="truncate pr-2">
+                        <div class="font-semibold text-slate-800 truncate">${escapeHtml(item.label)}</div>
+                        <div class="font-mono text-slate-500">${escapeHtml(item.range)}</div>
+                    </div>
+                    <span class="text-blue-600 font-bold shrink-0">Pilih →</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // --- NAVIGASI DRAWER ---
+        function switchTab(tabName) {
+            currentTab = tabName;
+            const tabs = ['order', 'console', 'history', 'withdraw', 'api'];
+            const titles = {
+                order: 'Ambil Nomor',
+                console: 'Global Live Console',
+                history: 'Success OTP & Log',
+                withdraw: 'Tarik Dana (Withdraw)',
+                api: 'API & Webhook'
+            };
+
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navEl = document.getElementById(`nav-${t}`);
+                if (t === 'console') {
+                    navEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition';
+                } else {
+                    navEl.className = 'nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition';
+                }
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById('page-title').textContent = titles[tabName];
+
+            const activeEl = document.getElementById(`nav-${tabName}`);
+            if (tabName === 'console') {
+                activeEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium bg-blue-600/15 text-blue-400 border border-blue-500/20';
+                fetchUnifiedConsole(false);
+            } else {
+                activeEl.className = 'nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-blue-600/15 text-blue-400 border border-blue-500/20';
+            }
+
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]);
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            showToast(`📋 Disalin: ${text}`);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        Object.assign(window, {
+            switchAuthMode,
+            handleGoogleLogin,
+            handleLogin,
+            handleRegister,
+            handleLogout,
+            toggleSidebar,
+            switchTab,
+            setInputMode,
+            toggleAutoPoll,
+            onRangeChange,
+            setPresetRange,
+            filterSearchAccess,
+            renderUnifiedAccessPanel,
+            refreshAllCatalogs,
+            reRenderActiveNumbersFormat,
+            getNumberSmart,
+            checkAllOtpsNow,
+            removeAllocated,
+            fetchUnifiedConsole,
+            renderUnifiedConsole,
+            useRangeFromConsole,
+            selectServiceTag,
+            clearSelectedService,
+            processWithdraw,
+            copyText
+        });
+    </script>
+</body>
+</html>
