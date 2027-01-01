@@ -139,7 +139,6 @@
 
             <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
 
-                <!-- WARNING JIKA ADMIN_EMAILS MASIH KOSONG -->
                 <div id="admin-security-warn" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-xs">
                     <strong>Mode Uji Coba:</strong> Array <code>ADMIN_EMAILS</code> di kode HTML masih kosong sehingga akun mana pun bisa masuk ke halaman ini. Setelah tes selesai, isi email Anda di variabel <code>ADMIN_EMAILS</code>.
                 </div>
@@ -265,7 +264,6 @@
                 <!-- ==================== TAB 3: RATE PER RANGE & TARGET ROUTING ==================== -->
                 <div id="tab-routing" class="hidden space-y-6">
 
-                    <!-- Pengaturan Global Target & Kurs -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div>
@@ -335,11 +333,10 @@
                         </div>
                     </div>
 
-                    <!-- Tambah / Edit Range Manual -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-sm text-slate-800">Tambah / Override Range Manual</h3>
                         <div class="grid sm:grid-cols-5 gap-3">
-                            <input type="text" id="new-rng-prefix" placeholder="Range (misal: 2347XXX)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg font-mono text-xs uppercase">
+                            <input type="text" id="new-rng-prefix" placeholder="Range (misal: 393XXX)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg font-mono text-xs uppercase">
                             <input type="number" step="0.0001" id="new-rng-actual-usd" placeholder="Rev. Asli ($ USD)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
                             <input type="number" id="new-rng-user" placeholder="Rev. User (Rp IDR)" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
                             <select id="new-rng-target" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
@@ -354,13 +351,12 @@
                         </div>
                     </div>
 
-                    <!-- Tabel Revenue Asli ($) & Edit Revenue User (Rp) per Range -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-slate-200 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <h2 class="font-bold text-base text-slate-800">Daftar Revenue Asli ($), Profit ($) & Rate User (Rp)</h2>
-                                    <p class="text-xs text-slate-500">Revenue asli dan profit admin ditampilkan dalam Dolar ($). Rate user tetap Rupiah (Rp).</p>
+                                    <p class="text-xs text-slate-500">Menarik seluruh halaman range dari 2oo9 & MK secara otomatis.</p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <select id="range-server-filter" onchange="renderRangeTable()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold">
@@ -368,14 +364,13 @@
                                         <option value="2oo9">Hanya 2oo9</option>
                                         <option value="MK">Hanya MK</option>
                                     </select>
-                                    <input type="text" id="range-table-filter" oninput="renderRangeTable()" placeholder="Cari range / negara..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                    <input type="text" id="range-table-filter" oninput="renderRangeTable()" placeholder="Cari range (misal: 393)..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs">
                                     <button onclick="syncLiveRangesFromUpstreams(true)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">
-                                        ↻ Tarik Range Live (2oo9 + MK)
+                                        ↻ Tarik Semua Range (2oo9 + MK)
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- Status Sync per Server + Debug Info jika MK gagal -->
                             <div class="flex flex-wrap items-center gap-2 text-[11px]">
                                 <span id="sync-status-s1" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold">2oo9: Menunggu...</span>
                                 <span id="sync-status-s2" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-semibold">MK: Menunggu...</span>
@@ -549,9 +544,7 @@
             el.classList.remove('hidden');
         }
 
-        async function adminLogout() {
-            await signOut(auth);
-        }
+        async function adminLogout() { await signOut(auth); }
 
         // ==================== LOAD SEMUA DATA ====================
         async function loadAllAdminData(manual = false) {
@@ -569,11 +562,8 @@
                     const wdSnap = await getDocs(collection(db, 'users', uid, 'withdrawals'));
                     wdSnap.forEach(w => {
                         allWithdraws.push({
-                            uid,
-                            userName: uData.name || uData.email,
-                            userEmail: uData.email,
-                            wdId: w.id,
-                            ...w.data()
+                            uid, userName: uData.name || uData.email, userEmail: uData.email,
+                            wdId: w.id, ...w.data()
                         });
                     });
 
@@ -591,13 +581,7 @@
                         const rangeStr = od.range || linkedAlloc.range || '';
                         const backend = od._backend || linkedAlloc._backend || (rangeStr.includes('XXX') ? 'B' : 'A');
 
-                        allGlobalOtps.push({
-                            uid,
-                            userName: uData.name || uData.email,
-                            backend,
-                            range: rangeStr,
-                            ...od
-                        });
+                        allGlobalOtps.push({ uid, userName: uData.name || uData.email, backend, range: rangeStr, ...od });
                     });
                 }));
 
@@ -641,29 +625,21 @@
             const usdKurs = Number(document.getElementById('cfg-usd-idr').value || 16000);
             const totalSms = allGlobalOtps.length || allUsers.reduce((acc, u) => acc + Number(u.totalHits || 0), 0);
 
-            let grossUsd = 0;
-            let userPayoutRp = 0;
-            let s1Hits = 0, s1GrossUsd = 0;
-            let s2Hits = 0, s2GrossUsd = 0;
+            let grossUsd = 0, userPayoutRp = 0;
+            let s1Hits = 0, s1GrossUsd = 0, s2Hits = 0, s2GrossUsd = 0;
 
             allGlobalOtps.forEach(o => {
                 const m = getOtpMetrics(o);
                 grossUsd += m.actualUsd;
                 userPayoutRp += m.userRp;
-                if (o.backend === 'B') {
-                    s2Hits++;
-                    s2GrossUsd += m.actualUsd;
-                } else {
-                    s1Hits++;
-                    s1GrossUsd += m.actualUsd;
-                }
+                if (o.backend === 'B') { s2Hits++; s2GrossUsd += m.actualUsd; }
+                else { s1Hits++; s1GrossUsd += m.actualUsd; }
             });
 
             const userPayoutUsd = userPayoutRp / usdKurs;
             const netProfitUsd = grossUsd - userPayoutUsd;
             const unpaidUserBalRp = allUsers.reduce((acc, u) => acc + Number(u.revenue || 0), 0);
             const marginPct = grossUsd > 0 ? ((netProfitUsd / grossUsd) * 100).toFixed(1) : '0';
-
             const pendingWd = allWithdraws.filter(w => w.status === 'Diproses');
 
             document.getElementById('kpi-total-sms').textContent = `${totalSms.toLocaleString('id-ID')} SMS`;
@@ -742,9 +718,7 @@
                 await updateDoc(doc(db, 'users', uid, 'withdrawals', wdId), { status: 'Sukses', processedAtMs: Date.now() });
                 showToast('✅ Withdraw disetujui (Sukses)!');
                 await loadAllAdminData(false);
-            } catch (err) {
-                showToast('❌ Gagal: ' + err.message);
-            }
+            } catch (err) { showToast('❌ Gagal: ' + err.message); }
         }
 
         async function rejectWithdraw(uid, wdId) {
@@ -757,16 +731,13 @@
                     if (!wdSnap.exists()) throw new Error('Data tidak ditemukan');
                     const data = wdSnap.data();
                     if (data.status !== 'Diproses') throw new Error('Withdraw ini sudah diproses sebelumnya.');
-
                     tx.update(wdRef, { status: 'Ditolak', processedAtMs: Date.now() });
                     tx.update(userRef, { revenue: increment(Number(data.amount || 0)) });
                 });
 
                 showToast('🔄 Withdraw ditolak & saldo dikembalikan ke user.');
                 await loadAllAdminData(false);
-            } catch (err) {
-                showToast('❌ Gagal: ' + err.message);
-            }
+            } catch (err) { showToast('❌ Gagal: ' + err.message); }
         }
 
         // ==================== RATE PER RANGE ($), PROFIT ($) & TARGET ROUTING ====================
@@ -791,9 +762,7 @@
                         });
                     }
                 }
-            } catch (err) {
-                console.error('Load routing config err:', err);
-            }
+            } catch (err) { console.error('Load routing config err:', err); }
         }
 
         async function saveGlobalRoutingConfig() {
@@ -815,9 +784,7 @@
                 };
                 await setDoc(doc(db, 'config', 'routing'), payload);
                 showToast('💾 Semua konfigurasi Rate ($) & Target Server tersimpan di Firebase!');
-            } catch (err) {
-                showToast('❌ Gagal menyimpan ke Firebase: ' + err.message);
-            }
+            } catch (err) { showToast('❌ Gagal menyimpan ke Firebase: ' + err.message); }
         }
 
         async function safeFetchJson(url, headers) {
@@ -825,10 +792,52 @@
             const text = await res.text();
             let json = null;
             try { json = JSON.parse(text); } catch { json = { rawText: text }; }
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}: ${json.message || json.error || text.slice(0, 150)}`);
-            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}: ${json.message || json.error || text.slice(0, 150)}`);
             return json;
+        }
+
+        // AUTO-PAGINATE SEMUA HALAMAN ACCESS_LIST MK (SAMPAI 300+ RANGE)
+        async function fetchAllMkAccessList() {
+            const allItems = [];
+            const seenKeys = new Set();
+            let limitToUse = 50;
+
+            for (let page = 0; page < 12; page++) {
+                const offset = page * limitToUse;
+                let json;
+                try {
+                    json = await safeFetchJson(`${UPSTREAM_B.base}/access_list?limit=${limitToUse}&offset=${offset}`, { 'mknetwork-key': UPSTREAM_B.key });
+                } catch (err) {
+                    if (page === 0 && limitToUse === 50) {
+                        limitToUse = 20;
+                        json = await safeFetchJson(`${UPSTREAM_B.base}/access_list?limit=20&offset=0`, { 'mknetwork-key': UPSTREAM_B.key });
+                    } else {
+                        throw err;
+                    }
+                }
+
+                const arr = extractRouteObjects(json, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
+                if (!arr || arr.length === 0) {
+                    if (page === 0) {
+                        throw new Error('0 item ditemukan. Raw JSON: ' + JSON.stringify(json).slice(0, 250));
+                    }
+                    break;
+                }
+
+                let added = 0;
+                arr.forEach(item => {
+                    const rng = String(item.range || item.prefix || item.number_range || item.rid || item.pattern || '').trim().toUpperCase();
+                    const key = rng + '|' + (item.country || '') + '|' + (item.operator || '');
+                    if (rng && !seenKeys.has(key)) {
+                        seenKeys.add(key);
+                        allItems.push(item);
+                        added++;
+                    }
+                });
+
+                if (arr.length < limitToUse || added === 0) break;
+            }
+            return allItems;
         }
 
         async function syncLiveRangesFromUpstreams(toastOnDone = true) {
@@ -843,11 +852,11 @@
             debugBox.textContent = '';
 
             s1Badge.textContent = '2oo9: Memuat...';
-            s2Badge.textContent = 'MK: Memuat...';
+            s2Badge.textContent = 'MK: Menarik semua halaman...';
 
             const [resA, resB_access, resB_radar] = await Promise.allSettled([
                 safeFetchJson(`${UPSTREAM_A.base}/liveaccess`, { 'mauthapi': UPSTREAM_A.key }),
-                safeFetchJson(`${UPSTREAM_B.base}/access_list?limit=20&offset=0`, { 'mknetwork-key': UPSTREAM_B.key }),
+                fetchAllMkAccessList(),
                 safeFetchJson(`${UPSTREAM_B.base}/radar?limit=25&charts=true`, { 'mknetwork-key': UPSTREAM_B.key })
             ]);
 
@@ -863,13 +872,8 @@
                         s1Count++;
                         if (!rangeRules[key]) {
                             rangeRules[key] = {
-                                range: key,
-                                cleanKey: normalizeRangeKey(key),
-                                source: '2oo9',
-                                info: srv.sid || '2oo9 Route',
-                                actualUsd: defActualUsd,
-                                userRp: defUserRate,
-                                target: 'auto'
+                                range: key, cleanKey: normalizeRangeKey(key), source: '2oo9',
+                                info: srv.sid || '2oo9 Route', actualUsd: defActualUsd, userRp: defUserRate, target: 'auto'
                             };
                         } else if (rangeRules[key].source === 'MK') {
                             rangeRules[key].source = '2oo9 + MK';
@@ -881,9 +885,9 @@
                 s1Badge.textContent = `2oo9: Error (${resA.reason?.message || 'Kosong'})`;
             }
 
-            // 2. Range dari MK /access_list
+            // 2. Range dari MK /access_list (SEMUA HALAMAN)
             if (resB_access.status === 'fulfilled') {
-                const mkArr = extractRouteObjects(resB_access.value, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
+                const mkArr = resB_access.value;
                 mkArr.forEach(item => {
                     const rng = String(item.range || item.prefix || item.number_range || item.rid || item.pattern || '').trim().toUpperCase();
                     if (!rng) return;
@@ -896,13 +900,9 @@
 
                     if (!rangeRules[rng]) {
                         rangeRules[rng] = {
-                            range: rng,
-                            cleanKey: normalizeRangeKey(rng),
-                            source: 'MK',
-                            info: info || 'MK Route',
-                            actualUsd: actualUsd,
-                            userRp: Math.min(defUserRate, Math.max(50, actualRpEquiv - 50)),
-                            target: 'auto'
+                            range: rng, cleanKey: normalizeRangeKey(rng), source: 'MK',
+                            info: info || 'MK Route', actualUsd: actualUsd,
+                            userRp: Math.min(defUserRate, Math.max(50, actualRpEquiv - 50)), target: 'auto'
                         };
                     } else {
                         if (rangeRules[rng].source === '2oo9') rangeRules[rng].source = '2oo9 + MK';
@@ -910,15 +910,11 @@
                         if (info && (!rangeRules[rng].info || rangeRules[rng].info === 'MK Route')) rangeRules[rng].info = info;
                     }
                 });
-
-                if (mkArr.length === 0) {
-                    mkErrors.push('MK /access_list mengembalikan 0 item. Raw JSON: ' + JSON.stringify(resB_access.value).slice(0, 300));
-                }
             } else {
                 mkErrors.push('MK /access_list gagal: ' + (resB_access.reason?.message || 'CORS / Network Error'));
             }
 
-            // 3. Tambahan Range dari MK /radar (jika ada range aktif yang belum masuk access_list)
+            // 3. Tambahan dari MK /radar
             if (resB_radar.status === 'fulfilled') {
                 const radarArr = extractRouteObjects(resB_radar.value, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
                 radarArr.forEach(item => {
@@ -926,19 +922,15 @@
                     if (!rng) return;
                     if (!rangeRules[rng]) {
                         s2Count++;
-                        const rawUsd = Number(item.rate || item.payout || item.price || item.usd || 0);
+                        const rawUsd = Number(item.rate || item.payout || item.price || item.usd || item.cost || 0);
                         const actualUsd = rawUsd > 0 ? rawUsd : 0.0150;
                         const actualRpEquiv = Math.round(actualUsd * usdKurs);
                         const info = [item.country, item.operator, item.sid || item.service].filter(Boolean).join(' • ');
 
                         rangeRules[rng] = {
-                            range: rng,
-                            cleanKey: normalizeRangeKey(rng),
-                            source: 'MK',
-                            info: info || 'MK Radar',
-                            actualUsd: actualUsd,
-                            userRp: Math.min(defUserRate, Math.max(50, actualRpEquiv - 50)),
-                            target: 'auto'
+                            range: rng, cleanKey: normalizeRangeKey(rng), source: 'MK',
+                            info: info || 'MK Radar', actualUsd: actualUsd,
+                            userRp: Math.min(defUserRate, Math.max(50, actualRpEquiv - 50)), target: 'auto'
                         };
                     }
                 });
@@ -961,11 +953,9 @@
             if (toastOnDone) showToast(`🔄 Sync selesai (2oo9: ${s1Count}, MK: ${s2Count} range).`);
         }
 
-        // Khusus mencari array berisi object rute (tidak salah pilih array string seperti countries[])
         function extractRouteObjects(obj, keys = []) {
             if (!obj) return [];
             const isValidRouteList = (arr) => Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'object' && arr[0] !== null;
-
             if (isValidRouteList(obj)) return obj;
             for (const k of keys) if (isValidRouteList(obj[k])) return obj[k];
             if (obj.data && typeof obj.data === 'object') {
@@ -982,17 +972,12 @@
             const actualUsd = Number(document.getElementById('new-rng-actual-usd').value || 0.04);
             const userRp = Number(document.getElementById('new-rng-user').value || 450);
             const target = document.getElementById('new-rng-target').value;
-
             if (!rng) { showToast('⚠️ Masukkan prefix/range.'); return; }
 
             rangeRules[rng] = {
-                range: rng,
-                cleanKey: normalizeRangeKey(rng),
-                source: rangeRules[rng]?.source || 'Manual',
-                info: rangeRules[rng]?.info || 'Custom Rule',
-                actualUsd: actualUsd,
-                userRp: userRp,
-                target: target
+                range: rng, cleanKey: normalizeRangeKey(rng),
+                source: rangeRules[rng]?.source || 'Manual', info: rangeRules[rng]?.info || 'Custom Rule',
+                actualUsd, userRp, target
             };
 
             document.getElementById('new-rng-prefix').value = '';
@@ -1048,27 +1033,11 @@
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4">
-                            <div class="font-mono font-bold text-slate-900">${escapeHtml(r.range)}</div>
-                            <div class="text-[10px] text-slate-500">${escapeHtml(r.info || '-')}</div>
-                        </td>
+                        <td class="py-3 px-4"><div class="font-mono font-bold text-slate-900">${escapeHtml(r.range)}</div><div class="text-[10px] text-slate-500">${escapeHtml(r.info || '-')}</div></td>
                         <td class="py-3 px-4">${srcBadge}</td>
-                        <td class="py-3 px-4">
-                            <div class="flex items-center space-x-1">
-                                <span class="font-bold text-slate-500">$</span>
-                                <input type="number" step="0.0001" value="${actualUsd.toFixed(4)}" onchange="updateRangeField('${escapeHtml(r.range)}', 'actualUsd', this.value)" class="w-24 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-bold text-slate-800">
-                            </div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="flex items-center space-x-1">
-                                <span class="font-bold text-blue-600">Rp</span>
-                                <input type="number" value="${userRp}" onchange="updateRangeField('${escapeHtml(r.range)}', 'userRp', this.value)" class="w-20 px-2 py-1 bg-blue-50 border border-blue-300 rounded font-bold text-blue-800">
-                            </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">≈ ${formatUsd(userUsdEquiv)}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <span class="px-2 py-1 rounded border font-bold ${profitCls}">${profitUsd >= 0 ? '+' : ''}${formatUsd(profitUsd)}</span>
-                        </td>
+                        <td class="py-3 px-4"><div class="flex items-center space-x-1"><span class="font-bold text-slate-500">$</span><input type="number" step="0.0001" value="${actualUsd.toFixed(4)}" onchange="updateRangeField('${escapeHtml(r.range)}', 'actualUsd', this.value)" class="w-24 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-bold text-slate-800"></div></td>
+                        <td class="py-3 px-4"><div class="flex items-center space-x-1"><span class="font-bold text-blue-600">Rp</span><input type="number" value="${userRp}" onchange="updateRangeField('${escapeHtml(r.range)}', 'userRp', this.value)" class="w-20 px-2 py-1 bg-blue-50 border border-blue-300 rounded font-bold text-blue-800"></div><div class="text-[10px] text-slate-400 mt-0.5">≈ ${formatUsd(userUsdEquiv)}</div></td>
+                        <td class="py-3 px-4"><span class="px-2 py-1 rounded border font-bold ${profitCls}">${profitUsd >= 0 ? '+' : ''}${formatUsd(profitUsd)}</span></td>
                         <td class="py-3 px-4">
                             <select onchange="updateRangeField('${escapeHtml(r.range)}', 'target', this.value)" class="px-2 py-1 bg-white border border-slate-300 rounded text-xs font-semibold">
                                 <option value="auto" ${r.target === 'auto' ? 'selected' : ''}>Auto</option>
@@ -1079,9 +1048,7 @@
                                 <option value="disabled" ${r.target === 'disabled' ? 'selected' : ''}>Nonaktif</option>
                             </select>
                         </td>
-                        <td class="py-3 px-4 text-right">
-                            <button onclick="deleteRangeRule('${escapeHtml(r.range)}')" class="text-red-500 hover:underline font-semibold">Hapus</button>
-                        </td>
+                        <td class="py-3 px-4 text-right"><button onclick="deleteRangeRule('${escapeHtml(r.range)}')" class="text-red-500 hover:underline font-semibold">Hapus</button></td>
                     </tr>`;
             });
         }
@@ -1101,9 +1068,7 @@
                         <td class="py-3 px-4"><div class="font-bold text-slate-800">${escapeHtml(u.name || '-')}</div><div class="text-[11px] text-slate-400">${escapeHtml(u.email)}</div></td>
                         <td class="py-3 px-4 font-semibold">${Number(u.totalHits || 0)} SMS</td>
                         <td class="py-3 px-4 font-bold text-emerald-600">${formatRp(u.revenue || 0)}</td>
-                        <td class="py-3 px-4 text-right">
-                            <button onclick="adjustUserBalance('${u.uid}', '${escapeHtml(u.name || u.email)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-slate-700">Edit Saldo</button>
-                        </td>
+                        <td class="py-3 px-4 text-right"><button onclick="adjustUserBalance('${u.uid}', '${escapeHtml(u.name || u.email)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-slate-700">Edit Saldo</button></td>
                     </tr>`;
             });
         }
@@ -1140,37 +1105,18 @@
             });
         }
 
-        // ==================== UTILITAS ====================
-        function normalizeRangeKey(str) {
-            return String(str || '').trim().toUpperCase().replace(/X+$/gi, '').replace(/[^0-9A-Z]/g, '');
-        }
-
-        function formatRp(num) {
-            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
-        }
-
+        function normalizeRangeKey(str) { return String(str || '').trim().toUpperCase().replace(/X+$/gi, '').replace(/[^0-9A-Z]/g, ''); }
+        function formatRp(num) { return 'Rp ' + Math.round(num).toLocaleString('id-ID'); }
         function formatUsd(num) {
-            const val = Number(num || 0);
-            const abs = Math.abs(val);
-            const sign = val < 0 ? '-' : '';
+            const val = Number(num || 0), abs = Math.abs(val), sign = val < 0 ? '-' : '';
             if (abs > 0 && abs < 1) return sign + '$' + abs.toFixed(4);
             return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
         }
-
-        function formatTime(ms) {
-            if (!ms) return '-';
-            return new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-        }
+        function formatTime(ms) { return ms ? new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'; }
 
         function switchTab(tabName) {
             const tabs = ['overview', 'withdraws', 'routing', 'users'];
-            const titles = {
-                overview: 'Ringkasan & Profit',
-                withdraws: 'Proses Withdraw',
-                routing: 'Rate Range & Target Server',
-                users: 'Semua User & SMS'
-            };
-
+            const titles = { overview: 'Ringkasan & Profit', withdraws: 'Proses Withdraw', routing: 'Rate Range & Target Server', users: 'Semua User & SMS' };
             tabs.forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
                 const navEl = document.getElementById(`nav-${t}`);
@@ -1178,25 +1124,17 @@
                     ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition'
                     : 'w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition';
             });
-
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
             document.getElementById('page-title').textContent = titles[tabName];
-
             const activeEl = document.getElementById(`nav-${tabName}`);
             activeEl.className = (tabName === 'withdraws')
                 ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/20'
                 : 'w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/20';
-
             if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
         }
 
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('-translate-x-full');
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]);
-        }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+        function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]); }
 
         let toastTimer;
         function showToast(msg) {
