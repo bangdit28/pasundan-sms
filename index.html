@@ -572,33 +572,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
         <span id="toast-msg">Notifikasi</span>
     </div>
 
-    <!-- JAVASCRIPT MODULE + FIREBASE AUTH (EMAIL & GOOGLE) + FIRESTORE -->
+    <!-- JAVASCRIPT MODULE + FIREBASE AUTH + FIRESTORE + ADMIN ROUTING SYNC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import {
-            getAuth,
-            onAuthStateChanged,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            updateProfile,
-            signOut,
-            GoogleAuthProvider,
-            signInWithPopup
+            getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+            updateProfile, signOut, GoogleAuthProvider, signInWithPopup
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            addDoc,
-            deleteDoc,
-            collection,
-            query,
-            orderBy,
-            limit,
-            onSnapshot,
-            runTransaction,
-            increment
+            getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection,
+            query, orderBy, limit, onSnapshot, runTransaction, increment
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         // --- KONFIGURASI FIREBASE USER ---
@@ -626,17 +609,30 @@ Authorization: Bearer YOUR_PARTNER_KEY
             key: 'ac25788f383c21299329f85d'
         };
 
+        // --- CONFIG ROUTING & RATE DARI ADMIN (REAL-TIME VIA FIRESTORE config/routing) ---
+        let adminRoutingConfig = {
+            globalTarget: 'auto',
+            usdKurs: 16000,
+            defaultActualUsd: 0.04,
+            defaultUserRate: 450,
+            enable2oo9: true,
+            enableMk: true,
+            ranges: {}
+        };
+
         // --- STATE USER & APLIKASI ---
         let currentUser = null;
         let unsubUser = null;
         let unsubAlloc = null;
         let unsubHistory = null;
         let unsubWithdraw = null;
+        let unsubRouting = null;
 
         let currentTab = 'order';
         let totalRevenue = 0;
         let totalHits = 0;
         let currentRatePerSms = 450;
+        let currentActualUsd = 0.04;
 
         let allocatedNumbers = [];
         let allOtpHistory = [];
@@ -681,6 +677,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             document.getElementById('partner-api-key').value = `pk_live_${user.uid.slice(0, 14)}`;
 
             await ensureUserDoc(user);
+            subscribeAdminRoutingConfig();
             subscribeUserFirestore(user.uid);
 
             onRangeChange();
@@ -705,6 +702,41 @@ Authorization: Bearer YOUR_PARTNER_KEY
             }
         }
 
+        // Subscribe Real-Time ke Settingan Admin (config/routing)
+        function subscribeAdminRoutingConfig() {
+            if (unsubRouting) unsubRouting();
+            unsubRouting = onSnapshot(doc(db, 'config', 'routing'), (snap) => {
+                if (snap.exists()) {
+                    const cfg = snap.data();
+                    const prevA = adminRoutingConfig.enable2oo9;
+                    const prevB = adminRoutingConfig.enableMk;
+
+                    adminRoutingConfig = {
+                        globalTarget: cfg.globalTarget || 'auto',
+                        usdKurs: Number(cfg.usdKurs || 16000),
+                        defaultActualUsd: Number(cfg.defaultActualUsd ?? 0.04),
+                        defaultUserRate: Number(cfg.defaultUserRate || 450),
+                        enable2oo9: cfg.enable2oo9 !== false,
+                        enableMk: cfg.enableMk !== false,
+                        ranges: cfg.ranges || {}
+                    };
+
+                    onRangeChange();
+                    rebuildUnifiedIndex();
+                    renderActiveServiceTags();
+                    renderPresets();
+                    renderUnifiedAccessPanel();
+
+                    // Jika admin menyalakan/mematikan server, refresh katalog
+                    if (prevA !== adminRoutingConfig.enable2oo9 || prevB !== adminRoutingConfig.enableMk) {
+                        refreshAllCatalogs(false);
+                    }
+                }
+            }, (err) => {
+                console.warn('Config routing fallback default:', err.message);
+            });
+        }
+
         function subscribeUserFirestore(uid) {
             unsubUser = onSnapshot(doc(db, 'users', uid), (snap) => {
                 if (snap.exists()) {
@@ -722,11 +754,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
                 allocatedNumbers = snapshot.docs.map(d => {
                     const data = d.data();
-                    return {
-                        ...data,
-                        docId: d.id,
-                        otps: data.otps || oldMap[data.publicId] || []
-                    };
+                    return { ...data, docId: d.id, otps: data.otps || oldMap[data.publicId] || [] };
                 });
 
                 attachHistoryToAllocations();
@@ -769,6 +797,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (unsubAlloc) unsubAlloc();
             if (unsubHistory) unsubHistory();
             if (unsubWithdraw) unsubWithdraw();
+            if (unsubRouting) unsubRouting();
 
             totalRevenue = 0;
             totalHits = 0;
@@ -817,7 +846,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 let msg = err.message;
                 if (err.code === 'auth/popup-closed-by-user') msg = 'Jendela login Google ditutup sebelum selesai.';
                 else if (err.code === 'auth/unauthorized-domain') msg = 'Domain belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).';
-                else if (err.code === 'auth/operation-not-allowed') msg = 'Login Google belum diaktifkan di Firebase Console (Authentication → Sign-in method).';
+                else if (err.code === 'auth/operation-not-allowed') msg = 'Login Google belum diaktifkan di Firebase Console.';
                 showAuthError(msg);
             } finally {
                 btn.disabled = false;
@@ -883,41 +912,29 @@ Authorization: Bearer YOUR_PARTNER_KEY
         function extractArray(obj, keys = []) {
             if (!obj) return [];
             if (Array.isArray(obj)) return obj;
-            for (const k of keys) {
-                if (Array.isArray(obj[k])) return obj[k];
-            }
+            for (const k of keys) if (Array.isArray(obj[k])) return obj[k];
             if (obj.data && typeof obj.data === 'object') {
                 if (Array.isArray(obj.data)) return obj.data;
-                for (const k of keys) {
-                    if (Array.isArray(obj.data[k])) return obj.data[k];
-                }
-                for (const val of Object.values(obj.data)) {
-                    if (Array.isArray(val)) return val;
-                }
+                for (const k of keys) if (Array.isArray(obj.data[k])) return obj.data[k];
+                for (const val of Object.values(obj.data)) if (Array.isArray(val)) return val;
             }
-            for (const val of Object.values(obj)) {
-                if (Array.isArray(val)) return val;
-            }
+            for (const val of Object.values(obj)) if (Array.isArray(val)) return val;
             return [];
         }
 
         function parseTimestampMs(val) {
             if (val === null || val === undefined || val === '') return 0;
-
             if (typeof val === 'number') {
                 if (val > 1e15) return Math.floor(val / 1000);
                 return val < 1e12 ? val * 1000 : val;
             }
-
             const str = String(val).trim();
             if (!str) return 0;
-
             if (/^\d+(\.\d+)?$/.test(str)) {
                 const num = Number(str);
                 if (num > 1e15) return Math.floor(num / 1000);
                 return num < 1e12 ? num * 1000 : num;
             }
-
             const lower = str.toLowerCase();
             if (lower === 'just now' || lower === 'baru saja' || lower === 'now') return Date.now();
             const relMatch = lower.match(/^(\d+)\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days)\s*(ago)?$/i);
@@ -930,12 +947,10 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 else if (unit === 'd') mult = 86400 * 1000;
                 return Date.now() - (amount * mult);
             }
-
             let isoCandidate = str;
             if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(isoCandidate)) {
                 isoCandidate = isoCandidate.replace(' ', 'T') + 'Z';
             }
-
             const parsed = Date.parse(isoCandidate);
             return isNaN(parsed) ? 0 : parsed;
         }
@@ -1000,21 +1015,33 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return json;
         }
 
-        // --- LOAD & GABUNG KATALOG ---
+        // --- LOAD & GABUNG KATALOG SESUAI POOL ADMIN ---
         async function refreshAllCatalogs(manual = false) {
-            const results = await Promise.allSettled([
-                fetchUpstreamA('/liveaccess').then(j => {
-                    if (j.meta?.code === 200 && Array.isArray(j.data?.services)) rawA_services = j.data.services;
-                }),
-                fetchUpstreamB('/access_list?limit=30&offset=0').then(j => {
-                    rawB_access = extractArray(j, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
-                }),
-                fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
-                    rawB_radar = extractArray(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
-                })
-            ]);
+            const tasks = [];
 
-            setGatewayOnline(results.some(r => r.status === 'fulfilled'));
+            if (adminRoutingConfig.enable2oo9) {
+                tasks.push(fetchUpstreamA('/liveaccess').then(j => {
+                    if (j.meta?.code === 200 && Array.isArray(j.data?.services)) rawA_services = j.data.services;
+                }));
+            } else {
+                rawA_services = [];
+            }
+
+            if (adminRoutingConfig.enableMk) {
+                tasks.push(fetchUpstreamB('/access_list?limit=30&offset=0').then(j => {
+                    rawB_access = extractArray(j, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
+                }));
+                tasks.push(fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
+                    rawB_radar = extractArray(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
+                }));
+            } else {
+                rawB_access = [];
+                rawB_radar = [];
+            }
+
+            const results = await Promise.allSettled(tasks);
+            setGatewayOnline(tasks.length > 0 && results.some(r => r.status === 'fulfilled'));
+
             rebuildUnifiedIndex();
             renderActiveServiceTags();
             renderPresets();
@@ -1036,12 +1063,18 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return [];
         }
 
+        function isRangeDisabledByAdmin(rawRange) {
+            const rule = getAdminRuleForRange(rawRange);
+            return rule && rule.target === 'disabled';
+        }
+
         function rebuildUnifiedIndex() {
             const sMap = {};
             const rIdx = {};
             const rList = [];
 
             const addRouteIndex = (rawRange, backend, metaInfo) => {
+                if (isRangeDisabledByAdmin(rawRange)) return;
                 const clean = normalizeRangeKey(rawRange);
                 if (!clean) return;
                 if (!rIdx[clean]) rIdx[clean] = [];
@@ -1051,7 +1084,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             };
 
             const addServiceRange = (srvName, rawRange, backend, metaInfo) => {
-                if (!srvName || !rawRange) return;
+                if (!srvName || !rawRange || isRangeDisabledByAdmin(rawRange)) return;
                 const cleanName = srvName.trim();
                 if (!sMap[cleanName]) sMap[cleanName] = [];
                 if (!sMap[cleanName].some(x => x.range === rawRange)) {
@@ -1059,41 +1092,68 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 }
             };
 
-            rawA_services.forEach(srv => {
-                const name = srv.sid;
-                (srv.ranges || []).forEach(rng => {
-                    addRouteIndex(rng, 'A', name);
-                    addServiceRange(name, rng, 'A', '');
-                    rList.push({ range: rng, country: 'Global Route', operator: name, health: 'active', services: [name], _backend: 'A' });
+            if (adminRoutingConfig.enable2oo9) {
+                rawA_services.forEach(srv => {
+                    const name = srv.sid;
+                    (srv.ranges || []).forEach(rng => {
+                        if (isRangeDisabledByAdmin(rng)) return;
+                        addRouteIndex(rng, 'A', name);
+                        addServiceRange(name, rng, 'A', '');
+                        rList.push({ range: rng, country: 'Global Route', operator: name, health: 'active', services: [name], _backend: 'A' });
+                    });
                 });
-            });
 
-            rawB_access.forEach(r => {
-                const rng = (typeof r === 'string') ? r : (r.range || r.prefix || r.number_range || r.rid || r.pattern || '');
-                if (!rng) return;
-                const country = r.country || r.country_name || 'International';
-                const op = r.operator || r.network || '-';
-                const info = `${country} • ${op}`;
-                const srvs = extractServiceNames(r);
+                rawA_console.forEach(h => {
+                    const rng = h.range || '';
+                    const srv = h.sid || '';
+                    if (rng && !isRangeDisabledByAdmin(rng)) {
+                        addRouteIndex(rng, 'A', srv);
+                        if (srv) addServiceRange(srv, rng, 'A', '');
+                    }
+                });
+            }
 
-                addRouteIndex(rng, 'B', info);
-                srvs.forEach(s => addServiceRange(s, rng, 'B', info));
-                rList.push({ range: rng, country, operator: op, health: r.health || 'good', services: srvs, _backend: 'B' });
-            });
+            if (adminRoutingConfig.enableMk) {
+                rawB_access.forEach(r => {
+                    const rng = (typeof r === 'string') ? r : (r.range || r.prefix || r.number_range || r.rid || r.pattern || '');
+                    if (!rng || isRangeDisabledByAdmin(rng)) return;
+                    const country = r.country || r.country_name || 'International';
+                    const op = r.operator || r.network || '-';
+                    const info = `${country} • ${op}`;
+                    const srvs = extractServiceNames(r);
 
-            rawB_radar.forEach(h => {
-                const rng = h.range || h.prefix || h.number_range || h.rid || '';
-                const srv = h.sid || h.service || h.service_name || h.app || h.sender || '';
-                const info = [h.country, h.operator].filter(Boolean).join(' • ');
-                if (rng) addRouteIndex(rng, 'B', info);
-                if (srv && rng) addServiceRange(srv, rng, 'B', info);
-            });
+                    addRouteIndex(rng, 'B', info);
+                    srvs.forEach(s => addServiceRange(s, rng, 'B', info));
+                    rList.push({ range: rng, country, operator: op, health: r.health || 'good', services: srvs, _backend: 'B' });
+                });
 
-            rawA_console.forEach(h => {
-                const rng = h.range || '';
-                const srv = h.sid || '';
-                if (rng) addRouteIndex(rng, 'A', srv);
-                if (srv && rng) addServiceRange(srv, rng, 'A', '');
+                rawB_radar.forEach(h => {
+                    const rng = h.range || h.prefix || h.number_range || h.rid || '';
+                    const srv = h.sid || h.service || h.service_name || h.app || h.sender || '';
+                    const info = [h.country, h.operator].filter(Boolean).join(' • ');
+                    if (rng && !isRangeDisabledByAdmin(rng)) {
+                        addRouteIndex(rng, 'B', info);
+                        if (srv) addServiceRange(srv, rng, 'B', info);
+                    }
+                });
+            }
+
+            // Tambahkan juga range manual dari admin jika belum ada di live list
+            Object.values(adminRoutingConfig.ranges || {}).forEach(rule => {
+                if (!rule.range || rule.target === 'disabled') return;
+                const clean = normalizeRangeKey(rule.range);
+                if (!rIdx[clean]) {
+                    const b = (rule.target === 'only_mk' || rule.target === 'priority_mk' || rule.source === 'MK') ? 'B' : 'A';
+                    addRouteIndex(rule.range, b, rule.info || 'Rute Khusus');
+                    rList.push({
+                        range: rule.range,
+                        country: rule.info || 'Rute Tersedia',
+                        operator: '-',
+                        health: 'active',
+                        services: [],
+                        _backend: b
+                    });
+                }
             });
 
             unifiedServiceMap = sMap;
@@ -1101,11 +1161,67 @@ Authorization: Bearer YOUR_PARTNER_KEY
             unifiedRoutes = rList;
         }
 
-        // --- SMART ROUTING ENGINE ---
+        // --- CARI ATURAN ADMIN UNTUK RANGE TERTENTU ---
+        function getAdminRuleForRange(rawInput) {
+            const rules = adminRoutingConfig.ranges || {};
+            const rawUpper = String(rawInput || '').trim().toUpperCase();
+            if (!rawUpper) return null;
+
+            if (rules[rawUpper]) return rules[rawUpper];
+
+            const cleanIn = normalizeRangeKey(rawUpper);
+            if (!cleanIn) return null;
+
+            let bestRule = null;
+            let bestLen = 0;
+            for (const rule of Object.values(rules)) {
+                const ruleKey = rule.cleanKey || normalizeRangeKey(rule.range);
+                if (!ruleKey) continue;
+                if (cleanIn === ruleKey) return rule;
+                if ((cleanIn.startsWith(ruleKey) || ruleKey.startsWith(cleanIn)) && ruleKey.length > bestLen) {
+                    bestLen = ruleKey.length;
+                    bestRule = rule;
+                }
+            }
+            return bestRule;
+        }
+
+        // --- SMART ROUTING ENGINE (PATUH ATURAN ADMIN + ANTI BENTROK) ---
         function resolveTargetBackends(userInput) {
             const rawUpper = userInput.trim().toUpperCase();
             const cleanInput = normalizeRangeKey(rawUpper);
+            const adminRule = getAdminRuleForRange(rawUpper);
 
+            // 1. Cek jika range dinonaktifkan oleh Admin
+            if (adminRule && adminRule.target === 'disabled') {
+                return { order: [], matchedRange: rawUpper, reason: 'disabled', adminRule };
+            }
+
+            // 2. Tentukan target efektif (Prioritas aturan range -> Global Target Admin)
+            const effectiveTarget = (adminRule && adminRule.target && adminRule.target !== 'auto')
+                ? adminRule.target
+                : (adminRoutingConfig.globalTarget || 'auto');
+
+            const filterEnabled = (arr) => arr.filter(b =>
+                (b === 'A' && adminRoutingConfig.enable2oo9) ||
+                (b === 'B' && adminRoutingConfig.enableMk)
+            );
+
+            // Jika Admin mengunci server tertentu (anti bentrok)
+            if (effectiveTarget === 'only_2oo9') {
+                return { order: filterEnabled(['A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-locked', adminRule };
+            }
+            if (effectiveTarget === 'only_mk') {
+                return { order: filterEnabled(['B']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-locked', adminRule };
+            }
+            if (effectiveTarget === 'priority_2oo9') {
+                return { order: filterEnabled(['A', 'B']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-priority', adminRule };
+            }
+            if (effectiveTarget === 'priority_mk') {
+                return { order: filterEnabled(['B', 'A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-priority', adminRule };
+            }
+
+            // 3. Mode AUTO (Smart Longest-Prefix)
             if (selectedServiceName && unifiedServiceMap[selectedServiceName]) {
                 const matchFromService = unifiedServiceMap[selectedServiceName].find(
                     e => e.range.toUpperCase() === rawUpper || normalizeRangeKey(e.range) === cleanInput
@@ -1113,7 +1229,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 if (matchFromService) {
                     const primary = matchFromService.backend;
                     const secondary = primary === 'A' ? 'B' : 'A';
-                    return { order: [primary, secondary], matchedRange: matchFromService.range, reason: 'service-match' };
+                    return { order: filterEnabled([primary, secondary]), matchedRange: matchFromService.range, reason: 'service-match', adminRule };
                 }
             }
 
@@ -1121,7 +1237,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 const primaryEntry = routeIndex[cleanInput][0];
                 const primary = primaryEntry.backend;
                 const secondary = primary === 'A' ? 'B' : 'A';
-                return { order: [primary, secondary], matchedRange: primaryEntry.rawRange, reason: 'exact-prefix' };
+                return { order: filterEnabled([primary, secondary]), matchedRange: primaryEntry.rawRange, reason: 'exact-prefix', adminRule };
             }
 
             let bestMatchKey = '';
@@ -1138,11 +1254,11 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (bestEntry) {
                 const primary = bestEntry.backend;
                 const secondary = primary === 'A' ? 'B' : 'A';
-                return { order: [primary, secondary], matchedRange: bestEntry.rawRange, reason: 'longest-prefix' };
+                return { order: filterEnabled([primary, secondary]), matchedRange: bestEntry.rawRange, reason: 'longest-prefix', adminRule };
             }
 
             const preferB = rawUpper.includes('XXX') && cleanInput.length >= 6;
-            return { order: preferB ? ['B', 'A'] : ['A', 'B'], matchedRange: rawUpper, reason: 'smart-fallback' };
+            return { order: filterEnabled(preferB ? ['B', 'A'] : ['A', 'B']), matchedRange: rawUpper, reason: 'smart-fallback', adminRule };
         }
 
         function updateRouteMatchIndicator() {
@@ -1150,7 +1266,11 @@ Authorization: Bearer YOUR_PARTNER_KEY
             const el = document.getElementById('route-match-status');
             if (!raw) { el.textContent = 'Smart Auto-Routing Siap'; return; }
             const res = resolveTargetBackends(raw);
-            if (res.reason === 'exact-prefix' || res.reason === 'service-match') {
+            if (res.reason === 'disabled') {
+                el.textContent = 'Range Dinonaktifkan Sementara';
+            } else if (res.order.length === 0) {
+                el.textContent = 'Rute Sedang Pemeliharaan';
+            } else if (res.reason === 'exact-prefix' || res.reason === 'service-match' || res.reason === 'admin-locked') {
                 el.textContent = 'Rute Terverifikasi • Siap Dialokasikan';
             } else if (res.reason === 'longest-prefix') {
                 el.textContent = `Prefix Cocok (${res.matchedRange}) • Auto-Route Aktif`;
@@ -1221,12 +1341,21 @@ Authorization: Bearer YOUR_PARTNER_KEY
             const rawInput = document.getElementById('range-input').value.trim();
             if (!rawInput) { showToast('⚠️ Masukkan prefix atau range terlebih dahulu.'); return; }
 
+            const plan = resolveTargetBackends(rawInput);
+            if (plan.reason === 'disabled') {
+                showToast('⚠️ Maaf, range ini sedang dinonaktifkan sementara.');
+                return;
+            }
+            if (plan.order.length === 0) {
+                showToast('⚠️ Rute layanan sedang dalam pemeliharaan. Coba beberapa saat lagi.');
+                return;
+            }
+
             const btn = document.getElementById('btn-get-number');
             btn.disabled = true;
             const originalText = btn.innerHTML;
             btn.innerHTML = `<svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Mengalokasikan...`;
 
-            const plan = resolveTargetBackends(rawInput);
             let allocated = null;
 
             for (const backend of plan.order) {
@@ -1243,6 +1372,12 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 setGatewayOnline(true);
                 const nowMs = Date.now();
                 const publicId = `NUM-${nowMs.toString().slice(-5)}${Math.floor(Math.random() * 90 + 10)}`;
+
+                // Ambil rate user & modal asli ($) dari config admin
+                const actualUsdForItem = plan.adminRule && Number(plan.adminRule.actualUsd) > 0
+                    ? Number(plan.adminRule.actualUsd)
+                    : (allocated._backend === 'B' ? 0.0150 : Number(adminRoutingConfig.defaultActualUsd || 0.04));
+
                 const newItem = {
                     publicId: publicId,
                     createdAtMs: nowMs,
@@ -1255,7 +1390,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     no_plus_number: allocated.no_plus_number,
                     country: allocated.country,
                     operator: allocated.operator,
-                    rate: currentRatePerSms
+                    rate: currentRatePerSms,
+                    actualUsd: actualUsdForItem
                 };
 
                 try {
@@ -1340,10 +1476,13 @@ Authorization: Bearer YOUR_PARTNER_KEY
                             const docId = 'A_' + (otp.otp_id || `${otpNum}_${otpTs}`);
                             const wasCredited = await creditOtpToFirestore(docId, {
                                 refId: ownerAlloc.publicId,
+                                range: ownerAlloc.range || '',
+                                _backend: 'A',
+                                actualUsd: ownerAlloc.actualUsd || adminRoutingConfig.defaultActualUsd || 0.04,
                                 number: ownerAlloc.no_plus_number,
                                 message: otp.message || '',
                                 ts: otpTs || Date.now(),
-                                rate: ownerAlloc.rate || currentRatePerSms
+                                rate: ownerAlloc.rate || adminRoutingConfig.defaultUserRate || 450
                             });
                             if (wasCredited) newFound++;
                         }
@@ -1385,10 +1524,13 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
                             const wasCredited = await creditOtpToFirestore(uid, {
                                 refId: targetItem.publicId,
+                                range: targetItem.range || '',
+                                _backend: 'B',
+                                actualUsd: targetItem.actualUsd || 0.015,
                                 number: targetItem.no_plus_number,
                                 message: msgText,
                                 ts: ts,
-                                rate: targetItem.rate || currentRatePerSms
+                                rate: targetItem.rate || adminRoutingConfig.defaultUserRate || 450
                             });
                             if (wasCredited) newFound++;
                         }
@@ -1499,6 +1641,9 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
             container.innerHTML = '';
             filtered.slice(0, 40).forEach(r => {
+                const rule = getAdminRuleForRange(r.range);
+                const rateRp = (rule && rule.userRp > 0) ? Number(rule.userRp) : Number(adminRoutingConfig.defaultUserRate || 450);
+
                 const srvsHtml = (r.services || []).length > 0
                     ? `<div class="flex flex-wrap gap-1 mt-1.5">${r.services.slice(0, 5).map(s => `<span class="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded text-[10px] font-semibold">${escapeHtml(s)}</span>`).join('')}${r.services.length > 5 ? `<span class="text-[10px] text-slate-400">+${r.services.length - 5}</span>` : ''}</div>`
                     : '';
@@ -1507,7 +1652,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-start justify-between gap-2">
                         <div>
                             <div class="font-bold text-xs text-slate-800">${escapeHtml(r.country)} • ${escapeHtml(r.operator)}</div>
-                            <div class="text-[10px] text-slate-500">Status: <span class="font-semibold text-emerald-600">${escapeHtml(r.health)}</span></div>
+                            <div class="text-[10px] text-slate-500">Rate: <span class="font-bold text-emerald-600">+${formatRp(rateRp)}</span> • Status: <span class="font-semibold text-emerald-600">${escapeHtml(r.health)}</span></div>
                             ${srvsHtml}
                         </div>
                         <button onclick="setPresetRange('${escapeHtml(r.range)}'); setInputMode('range');" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-mono text-xs font-bold shrink-0">
@@ -1520,20 +1665,31 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
         // --- CONSOLE GABUNGAN ---
         async function fetchUnifiedConsole(manual = false) {
-            await Promise.allSettled([
-                fetchUpstreamA('/console').then(j => {
+            const tasks = [];
+            if (adminRoutingConfig.enable2oo9) {
+                tasks.push(fetchUpstreamA('/console').then(j => {
                     if (j.meta?.code === 200 && Array.isArray(j.data?.hits)) rawA_console = j.data.hits;
-                }),
-                fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
+                }));
+            } else {
+                rawA_console = [];
+            }
+
+            if (adminRoutingConfig.enableMk) {
+                tasks.push(fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
                     rawB_radar = extractArray(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
-                })
-            ]);
+                }));
+            } else {
+                rawB_radar = [];
+            }
+
+            await Promise.allSettled(tasks);
 
             const combined = [];
             const dedupeSet = new Set();
 
             rawA_console.forEach(h => {
                 const rng = h.range || '-';
+                if (isRangeDisabledByAdmin(rng)) return;
                 const label = h.sid || 'SMS';
                 const msg = h.message || '';
                 const sig = `A|${rng}|${label}|${msg}|${h.time || ''}`;
@@ -1544,6 +1700,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
             rawB_radar.forEach((h, idx) => {
                 const rng = h.range || h.prefix || h.number_range || h.rid || '-';
+                if (isRangeDisabledByAdmin(rng)) return;
                 const label = h.sid || h.service || h.service_name || h.app || h.sender ||
                     (h.country ? `${h.country}${h.operator ? ' (' + h.operator + ')' : ''}` : 'SMS');
                 const msg = h.message || h.masked_message || h.text || h.sms || h.body || h.content || h.otp || '';
@@ -1609,17 +1766,18 @@ Authorization: Bearer YOUR_PARTNER_KEY
             showToast(`🎯 Range ${rangeVal} dipilih dari Console!`);
         }
 
-        // --- FORMAT & RENDER TABEL ---
+        // --- FORMAT, HITUNG RATE ADMIN & RENDER TABEL ---
         function onRangeChange() {
             const val = document.getElementById('range-input').value.trim().toUpperCase();
-            const rid = normalizeRangeKey(val);
+            const rule = getAdminRuleForRange(val);
 
-            if (rid.startsWith('44')) currentRatePerSms = 750;
-            else if (rid.startsWith('232') || rid.startsWith('234')) currentRatePerSms = 550;
-            else if (rid.startsWith('31')) currentRatePerSms = 700;
-            else if (rid.startsWith('371')) currentRatePerSms = 620;
-            else if (rid.startsWith('62')) currentRatePerSms = 380;
-            else currentRatePerSms = 450;
+            if (rule && Number(rule.userRp) > 0) {
+                currentRatePerSms = Number(rule.userRp);
+                currentActualUsd = Number(rule.actualUsd || adminRoutingConfig.defaultActualUsd || 0.04);
+            } else {
+                currentRatePerSms = Number(adminRoutingConfig.defaultUserRate || 450);
+                currentActualUsd = Number(adminRoutingConfig.defaultActualUsd || 0.04);
+            }
 
             document.getElementById('range-rate-badge').textContent = `+${formatRp(currentRatePerSms)} / SMS`;
             document.getElementById('stat-rate-sms').textContent = `+${formatRp(currentRatePerSms)}`;
@@ -1801,12 +1959,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
             }
             tbody.innerHTML = '';
             withdrawHistory.forEach(w => {
+                let stCls = 'bg-amber-100 text-amber-700';
+                if (w.status === 'Sukses') stCls = 'bg-emerald-100 text-emerald-700';
+                else if (w.status === 'Ditolak') stCls = 'bg-red-100 text-red-700';
+
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-4 text-slate-500">${formatTime(w.createdAtMs)}</td>
                         <td class="py-2.5 px-4 font-medium text-slate-800">${escapeHtml(w.method)}<div class="text-[11px] text-slate-400">${escapeHtml(w.account)}</div></td>
                         <td class="py-2.5 px-4 font-bold text-slate-800">${formatRp(w.amount)}</td>
-                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">${escapeHtml(w.status)}</span></td>
+                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full font-semibold ${stCls}">${escapeHtml(w.status)}</span></td>
                     </tr>`;
             });
         }
