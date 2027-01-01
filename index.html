@@ -279,7 +279,7 @@
                                             <span class="text-amber-500 mr-1.5">⚡</span>
                                             Layanan Aktif
                                         </h3>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">Klik tag layanan untuk menampilkan semua range-nya di panel kiri.</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Klik layanan untuk melihat range-nya. Range gacor (≥10 kode 5-digit / 30 mnt) bertanda 🔥 paling awal.</p>
                                     </div>
                                     <button onclick="refreshAllCatalogs(true)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
                                         ↻ Refresh
@@ -367,7 +367,7 @@
                                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
                                     Global Live Console
                                 </h2>
-                                <p class="text-xs text-slate-500 mt-0.5">Feed menyatu otomatis dari seluruh rute berdasarkan waktu masuk terbaru. Klik Range untuk langsung memakainya.</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Menyatu otomatis dari semua traffic & SMS masuk terbaru. Klik Range untuk langsung memakainya.</p>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
@@ -560,7 +560,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             updateProfile, signOut, GoogleAuthProvider, signInWithPopup
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
-            getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection,
+            getFirestore, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, collection,
             query, orderBy, limit, onSnapshot, runTransaction, increment
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -578,27 +578,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
         const db = getFirestore(app);
         const googleProvider = new GoogleAuthProvider();
 
-        const UPSTREAM_A = {
-            base: 'https://api.2oo9.cloud/MXS47FLFX0U/tness/@public/api',
-            key: 'MEE8RE4EMOI'
-        };
-        const UPSTREAM_B = {
-            base: 'https://v1mknetwork.com/api/v3/public',
-            key: 'ac25788f383c21299329f85d'
-        };
+        const UPSTREAM_A = { base: 'https://api.2oo9.cloud/MXS47FLFX0U/tness/@public/api', key: 'MEE8RE4EMOI' };
+        const UPSTREAM_B = { base: 'https://v1mknetwork.com/api/v3/public', key: 'ac25788f383c21299329f85d' };
 
         let adminRoutingConfig = {
-            globalTarget: 'auto',
-            usdKurs: 16000,
-            defaultActualUsd: 0.04,
-            defaultUserRate: 450,
-            enable2oo9: true,
-            enableMk: true,
-            ranges: {}
+            globalTarget: 'auto', usdKurs: 16000, defaultActualUsd: 0.04,
+            defaultUserRate: 450, enable2oo9: true, enableMk: true, ranges: {}
         };
 
         let currentUser = null;
-        let unsubUser = null, unsubAlloc = null, unsubHistory = null, unsubWithdraw = null, unsubRouting = null;
+        let unsubUser = null, unsubAlloc = null, unsubHistory = null, unsubWithdraw = null, unsubRouting = null, unsubConsole = null;
 
         let currentTab = 'order';
         let totalRevenue = 0;
@@ -615,6 +604,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
         let unifiedRoutes = [];
         let routeIndex = {};
         let unifiedConsoleHits = [];
+        let gacor5DigitStats = {}; // { cleanRange: { count: 12, rawRange: '393XXX' } }
         let selectedServiceName = null;
         let firstSeenHitTime = {};
 
@@ -623,6 +613,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
         let rawA_otps = [];
         let rawB_access = [];
         let rawB_radar = [];
+        let rawFS_console = []; // SMS masuk dari user lain/pribadi yang disimpan ke Firestore global_console
         let lastMkError = '';
 
         let pollTimer = null;
@@ -651,11 +642,13 @@ Authorization: Bearer YOUR_PARTNER_KEY
             await ensureUserDoc(user);
             subscribeAdminRoutingConfig();
             subscribeUserFirestore(user.uid);
+            subscribeGlobalConsole();
 
             onRangeChange();
             if (!catalogsLoaded) {
                 catalogsLoaded = true;
                 refreshAllCatalogs(false);
+                fetchUnifiedConsole(false);
             }
             startAutoPoll();
         });
@@ -666,10 +659,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (!snap.exists()) {
                 await setDoc(userRef, {
                     name: user.displayName || (user.email ? user.email.split('@')[0] : 'Partner'),
-                    email: user.email || '',
-                    revenue: 0,
-                    totalHits: 0,
-                    createdAtMs: Date.now()
+                    email: user.email || '', revenue: 0, totalHits: 0, createdAtMs: Date.now()
                 });
             }
         }
@@ -681,7 +671,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     const cfg = snap.data();
                     const prevA = adminRoutingConfig.enable2oo9;
                     const prevB = adminRoutingConfig.enableMk;
-
                     adminRoutingConfig = {
                         globalTarget: cfg.globalTarget || 'auto',
                         usdKurs: Number(cfg.usdKurs || 16000),
@@ -691,18 +680,26 @@ Authorization: Bearer YOUR_PARTNER_KEY
                         enableMk: cfg.enableMk !== false,
                         ranges: cfg.ranges || {}
                     };
-
                     onRangeChange();
                     rebuildUnifiedIndex();
                     renderActiveServiceTags();
                     renderPresets();
                     renderUnifiedAccessPanel();
-
                     if (prevA !== adminRoutingConfig.enable2oo9 || prevB !== adminRoutingConfig.enableMk) {
                         refreshAllCatalogs(false);
                     }
                 }
             }, (err) => console.warn('Config routing fallback:', err.message));
+        }
+
+        // Subscribe Real-Time Global Console (Firestore) agar SMS masuk langsung terlihat semua orang
+        function subscribeGlobalConsole() {
+            if (unsubConsole) unsubConsole();
+            const qCon = query(collection(db, 'global_console'), orderBy('ts', 'desc'), limit(80));
+            unsubConsole = onSnapshot(qCon, (snapshot) => {
+                rawFS_console = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                mergeAndRenderConsole();
+            }, (err) => console.warn('Global console listener:', err.message));
         }
 
         function subscribeUserFirestore(uid) {
@@ -719,12 +716,10 @@ Authorization: Bearer YOUR_PARTNER_KEY
             unsubAlloc = onSnapshot(qAlloc, (snapshot) => {
                 const oldMap = {};
                 allocatedNumbers.forEach(a => { oldMap[a.publicId] = a.otps || []; });
-
                 allocatedNumbers = snapshot.docs.map(d => {
                     const data = d.data();
                     return { ...data, docId: d.id, otps: data.otps || oldMap[data.publicId] || [] };
                 });
-
                 attachHistoryToAllocations();
                 renderAllocatedNumbers();
             });
@@ -766,6 +761,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (unsubHistory) unsubHistory();
             if (unsubWithdraw) unsubWithdraw();
             if (unsubRouting) unsubRouting();
+            if (unsubConsole) unsubConsole();
             totalRevenue = 0; totalHits = 0; allocatedNumbers = []; allOtpHistory = []; withdrawHistory = []; seenOtpIds.clear();
             updateRevenueUI();
         }
@@ -795,8 +791,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             document.getElementById('auth-error').classList.add('hidden');
             const btn = document.getElementById('btn-google-auth');
             const origHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<span class="text-xs">Membuka Google Sign-In...</span>`;
+            btn.disabled = true; btn.innerHTML = `<span class="text-xs">Membuka Google Sign-In...</span>`;
             try {
                 const res = await signInWithPopup(auth, googleProvider);
                 await ensureUserDoc(res.user);
@@ -804,11 +799,10 @@ Authorization: Bearer YOUR_PARTNER_KEY
             } catch (err) {
                 let msg = err.message;
                 if (err.code === 'auth/popup-closed-by-user') msg = 'Jendela login Google ditutup.';
-                else if (err.code === 'auth/unauthorized-domain') msg = 'Domain belum diizinkan di Firebase Console (Authorized domains).';
+                else if (err.code === 'auth/unauthorized-domain') msg = 'Domain belum diizinkan di Firebase Console.';
                 showAuthError(msg);
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = origHtml;
+                btn.disabled = false; btn.innerHTML = origHtml;
             }
         }
 
@@ -820,9 +814,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 await signInWithEmailAndPassword(auth, document.getElementById('login-email').value.trim(), document.getElementById('login-password').value);
             } catch (err) {
                 showAuthError('Login gagal: ' + (err.code === 'auth/invalid-credential' ? 'Email atau password salah.' : err.message));
-            } finally {
-                btn.disabled = false; btn.textContent = 'Masuk ke Dashboard';
-            }
+            } finally { btn.disabled = false; btn.textContent = 'Masuk ke Dashboard'; }
         }
 
         async function handleRegister(e) {
@@ -839,14 +831,12 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 showToast('🎉 Akun berhasil dibuat!');
             } catch (err) {
                 showAuthError(err.code === 'auth/email-already-in-use' ? 'Email sudah terdaftar.' : err.message);
-            } finally {
-                btn.disabled = false; btn.textContent = 'Daftar Sekarang';
-            }
+            } finally { btn.disabled = false; btn.textContent = 'Daftar Sekarang'; }
         }
 
         async function handleLogout() { await signOut(auth); showToast('👋 Anda telah keluar.'); }
 
-        // ==================== HELPER EXTRACTOR (ANTI SALAH ARRAY) ====================
+        // ==================== HELPER & DETEKSI GACOR 5 DIGIT ====================
         function extractRouteObjects(obj, keys = []) {
             if (!obj) return [];
             const isValidList = (arr) => Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'object' && arr[0] !== null;
@@ -914,6 +904,51 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         }
 
+        function detectServiceFromMessage(msg, fallbackLabel) {
+            const lower = String(msg || '').toLowerCase();
+            if (lower.includes('facebook') || lower.includes('fb-')) return 'Facebook';
+            if (lower.includes('whatsapp')) return 'WhatsApp';
+            if (lower.includes('telegram')) return 'Telegram';
+            if (lower.includes('google') || /\bg-\d{5,6}\b/.test(lower)) return 'Google';
+            if (lower.includes('instagram')) return 'Instagram';
+            if (lower.includes('tiktok')) return 'TikTok';
+            if (lower.includes('apple')) return 'Apple';
+            if (lower.includes('shopee')) return 'Shopee';
+            if (lower.includes('imo')) return 'Imo';
+            return fallbackLabel || 'SMS';
+        }
+
+        // Cek apakah pesan mengandung kode tepat 5 digit (contoh: 12345 atau FB-12345), bukan 6 digit
+        function hasExact5DigitCode(msg) {
+            return /(?:^|[^0-9])\d{5}(?:[^0-9]|$)/.test(String(msg || ''));
+        }
+
+        // Hitung range gacor kode 5 digit dalam batas waktu 30 menit terakhir!
+        function computeGacor5DigitStats() {
+            const now = Date.now();
+            const THIRTY_MIN = 30 * 60 * 1000;
+            const stats = {};
+
+            unifiedConsoleHits.forEach(hit => {
+                if (!hit.ts || (now - hit.ts) > THIRTY_MIN) return;
+                if (!hasExact5DigitCode(hit.message)) return;
+
+                const clean = normalizeRangeKey(hit.range);
+                if (!clean) return;
+                if (!stats[clean]) {
+                    stats[clean] = { count: 0, rawRange: hit.range };
+                }
+                stats[clean].count += 1;
+            });
+
+            gacor5DigitStats = stats;
+        }
+
+        function getGacorCountForRange(rawRange) {
+            const clean = normalizeRangeKey(rawRange);
+            return gacor5DigitStats[clean] ? gacor5DigitStats[clean].count : 0;
+        }
+
         function updateRevenueUI() {
             document.getElementById('sidebar-revenue').textContent = formatRp(totalRevenue);
             document.getElementById('header-revenue').textContent = formatRp(totalRevenue);
@@ -948,7 +983,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return json;
         }
 
-        // --- AUTO-PAGINATE SEMUA HALAMAN ACCESS LIST UPSTREAM B (SAMPAI 300+ RUTE) ---
         async function fetchAllMkAccessList() {
             const allItems = [];
             const seenRanges = new Set();
@@ -963,9 +997,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     if (page === 0 && limitToUse === 50) {
                         limitToUse = 20;
                         json = await fetchUpstreamB(`/access_list?limit=20&offset=0`);
-                    } else {
-                        throw err;
-                    }
+                    } else { throw err; }
                 }
 
                 const arr = extractRouteObjects(json, ['items', 'ranges', 'list', 'routes', 'access_list', 'rows', 'results', 'inventory']);
@@ -987,7 +1019,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return allItems;
         }
 
-        // --- LOAD & GABUNG KATALOG ---
         async function refreshAllCatalogs(manual = false) {
             lastMkError = '';
             const tasks = [];
@@ -996,25 +1027,19 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 tasks.push(fetchUpstreamA('/liveaccess').then(j => {
                     if (j.meta?.code === 200 && Array.isArray(j.data?.services)) rawA_services = j.data.services;
                 }));
-            } else {
-                rawA_services = [];
-            }
+            } else { rawA_services = []; }
 
             if (adminRoutingConfig.enableMk) {
                 tasks.push(fetchAllMkAccessList().then(arr => {
                     rawB_access = arr;
                 }).catch(err => {
                     lastMkError = err.message || 'Gagal sinkronisasi rute';
-                    console.warn('Access list B err:', err);
                 }));
 
                 tasks.push(fetchUpstreamB('/radar?limit=25&charts=true').then(j => {
                     rawB_radar = extractRouteObjects(j, ['hits', 'radar', 'items', 'feed', 'messages', 'rows', 'results']);
                 }).catch(() => {}));
-            } else {
-                rawB_access = [];
-                rawB_radar = [];
-            }
+            } else { rawB_access = []; rawB_radar = []; }
 
             const results = await Promise.allSettled(tasks);
             setGatewayOnline(tasks.length > 0 && results.some(r => r.status === 'fulfilled'));
@@ -1027,11 +1052,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
             updateRouteMatchIndicator();
 
             if (manual) {
-                if (lastMkError && rawB_access.length === 0) {
-                    showToast(`⚠️ Sebagian rute gagal dimuat: ${lastMkError}`);
-                } else {
-                    showToast(`🔄 Katalog diperbarui (${unifiedRoutes.length} rute, ${Object.keys(unifiedServiceMap).length} layanan).`);
-                }
+                if (lastMkError && rawB_access.length === 0) showToast(`⚠️ Sebagian rute gagal dimuat: ${lastMkError}`);
+                else showToast(`🔄 Katalog diperbarui (${unifiedRoutes.length} rute, ${Object.keys(unifiedServiceMap).length} layanan).`);
             }
         }
 
@@ -1039,9 +1061,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (!item || typeof item !== 'object') return [];
             const raw = item.services || item.sids || item.apps || item.top_services || item.service_list || item.service || item.sid || item.app;
             if (!raw) return [];
-            if (Array.isArray(raw)) {
-                return raw.map(x => typeof x === 'string' ? x.trim() : (x.name || x.sid || x.service || '')).filter(Boolean);
-            }
+            if (Array.isArray(raw)) return raw.map(x => typeof x === 'string' ? x.trim() : (x.name || x.sid || x.service || '')).filter(Boolean);
             if (typeof raw === 'string') return raw.split(',').map(s => s.trim()).filter(Boolean);
             return [];
         }
@@ -1121,6 +1141,15 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 });
             }
 
+            // Tambahkan juga hit dari global_console Firestore (agar range yg baru hit Facebook 5 digit otomatis masuk service Facebook!)
+            rawFS_console.forEach(h => {
+                const rng = h.range || '';
+                const srv = h.label || '';
+                if (rng && !isRangeDisabledByAdmin(rng) && srv && srv !== 'SMS') {
+                    addServiceRange(srv, rng, h._backend || 'B', '');
+                }
+            });
+
             Object.values(adminRoutingConfig.ranges || {}).forEach(rule => {
                 if (!rule.range || rule.target === 'disabled') return;
                 const clean = normalizeRangeKey(rule.range);
@@ -1159,7 +1188,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             return bestRule;
         }
 
-        // --- SMART ROUTING ENGINE (PRIORITAS EXACT RANGE + ATURAN ADMIN) ---
+        // --- SMART ROUTING ENGINE ---
         function resolveTargetBackends(userInput) {
             const rawUpper = userInput.trim().toUpperCase();
             const cleanInput = normalizeRangeKey(rawUpper);
@@ -1178,21 +1207,11 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 (b === 'B' && adminRoutingConfig.enableMk)
             );
 
-            if (effectiveTarget === 'only_2oo9') {
-                return { order: filterEnabled(['A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-locked', adminRule };
-            }
-            if (effectiveTarget === 'only_mk') {
-                return { order: filterEnabled(['B']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-locked', adminRule };
-            }
-            if (effectiveTarget === 'priority_2oo9') {
-                return { order: filterEnabled(['A', 'B']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-priority', adminRule };
-            }
-            if (effectiveTarget === 'priority_mk') {
-                return { order: filterEnabled(['B', 'A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-priority', adminRule };
-            }
+            if (effectiveTarget === 'only_2oo9') return { order: filterEnabled(['A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-locked', adminRule };
+            if (effectiveTarget === 'only_mk') return { order: filterEnabled(['B']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-locked', adminRule };
+            if (effectiveTarget === 'priority_2oo9') return { order: filterEnabled(['A', 'B']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-priority', adminRule };
+            if (effectiveTarget === 'priority_mk') return { order: filterEnabled(['B', 'A']), matchedRange: adminRule?.range || rawUpper, reason: 'admin-priority', adminRule };
 
-            // Mode AUTO:
-            // 1. Jika baru saja klik tag service
             if (selectedServiceName && unifiedServiceMap[selectedServiceName]) {
                 const matchFromService = unifiedServiceMap[selectedServiceName].find(
                     e => e.range.toUpperCase() === rawUpper || normalizeRangeKey(e.range) === cleanInput
@@ -1204,7 +1223,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 }
             }
 
-            // 2. Exact match pada routeIndex (cek exact rawRange dulu, terutama jika user mengetik 393XXX)
             if (routeIndex[cleanInput] && routeIndex[cleanInput].length > 0) {
                 const entries = routeIndex[cleanInput];
                 const exactEntry = entries.find(e => e.rawRange === rawUpper) || entries[0];
@@ -1213,9 +1231,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 return { order: filterEnabled([primary, secondary]), matchedRange: exactEntry.rawRange, reason: 'exact-prefix', adminRule };
             }
 
-            // 3. Longest-Prefix Match
-            let bestMatchKey = '';
-            let bestEntry = null;
+            let bestMatchKey = '', bestEntry = null;
             for (const key of Object.keys(routeIndex)) {
                 if (cleanInput.startsWith(key) || key.startsWith(cleanInput)) {
                     if (key.length > bestMatchKey.length) {
@@ -1231,7 +1247,6 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 return { order: filterEnabled([primary, secondary]), matchedRange: bestEntry.rawRange, reason: 'longest-prefix', adminRule };
             }
 
-            // 4. Fallback cerdas: jika adminRule ada info sumber MK, atau jika user pakai akhiran XXX panjang
             if (adminRule && adminRule.source === 'MK') {
                 return { order: filterEnabled(['B', 'A']), matchedRange: rawUpper, reason: 'admin-source', adminRule };
             }
@@ -1256,21 +1271,16 @@ Authorization: Bearer YOUR_PARTNER_KEY
             if (backend === 'A') {
                 const rid = normalizeRangeKey(rawInput);
                 const json = await fetchUpstreamA('/getnum', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ rid: rid })
                 });
 
                 if (json.meta && json.meta.code === 200 && json.data) {
                     const d = json.data;
                     return {
-                        _backend: 'A',
-                        _internalRef: rid,
-                        full_number: d.full_number,
-                        national_number: d.national_number,
-                        no_plus_number: d.no_plus_number,
-                        country: d.country || 'International',
-                        operator: d.operator || '-'
+                        _backend: 'A', _internalRef: rid,
+                        full_number: d.full_number, national_number: d.national_number,
+                        no_plus_number: d.no_plus_number, country: d.country || 'International', operator: d.operator || '-'
                     };
                 }
                 throw new Error(json.message || 'Stok kosong');
@@ -1283,8 +1293,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 }
 
                 const json = await fetchUpstreamB('/getnum/number', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ range: mkRange })
                 });
 
@@ -1295,13 +1304,10 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 if (rawNum || reqId) {
                     const noPlus = String(rawNum).replace(/^\+/, '');
                     return {
-                        _backend: 'B',
-                        _internalRef: reqId,
+                        _backend: 'B', _internalRef: reqId,
                         full_number: noPlus ? '+' + noPlus : String(rawNum),
-                        national_number: d.national_number || noPlus,
-                        no_plus_number: noPlus,
-                        country: d.country || 'International',
-                        operator: d.operator || '-'
+                        national_number: d.national_number || noPlus, no_plus_number: noPlus,
+                        country: d.country || 'International', operator: d.operator || '-'
                     };
                 }
                 throw new Error(json.message || json.error || 'Stok kosong');
@@ -1361,8 +1367,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
             }
         }
 
-        // --- CREDITING TRANSAKSI AMAN KE FIRESTORE ---
-        async function creditOtpToFirestore(otpDocId, otpPayload) {
+        // --- CREDITING TRANSAKSI + BROADCAST KE GLOBAL_CONSOLE AGAR TERLIHAT ORANG LAIN ---
+        async function creditOtpToFirestore(otpDocId, otpPayload, countryLabel) {
             if (!currentUser) return false;
             const safeId = String(otpDocId).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
             if (seenOtpIds.has(safeId)) return false;
@@ -1379,6 +1385,19 @@ Authorization: Bearer YOUR_PARTNER_KEY
                     tx.update(userRef, { revenue: increment(otpPayload.rate), totalHits: increment(1) });
                     return true;
                 });
+
+                if (credited) {
+                    // Publish ke global_console supaya SMS yang tidak muncul di server asli tetap masuk ke Console bersama!
+                    const detectedLabel = detectServiceFromMessage(otpPayload.message, countryLabel);
+                    await setDoc(doc(db, 'global_console', safeId), {
+                        ts: otpPayload.ts || Date.now(),
+                        label: detectedLabel,
+                        range: otpPayload.range || '-',
+                        message: otpPayload.message || '',
+                        _backend: otpPayload._backend || 'B',
+                        createdAtMs: Date.now()
+                    }, { merge: true }).catch(() => {});
+                }
                 return credited;
             } catch (err) {
                 seenOtpIds.delete(safeId);
@@ -1421,7 +1440,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                                 actualUsd: ownerAlloc.actualUsd || adminRoutingConfig.defaultActualUsd || 0.04,
                                 number: ownerAlloc.no_plus_number, message: otp.message || '',
                                 ts: otpTs || Date.now(), rate: ownerAlloc.rate || adminRoutingConfig.defaultUserRate || 450
-                            });
+                            }, ownerAlloc.country);
                             if (wasCredited) newFound++;
                         }
                     }
@@ -1437,8 +1456,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             const reqIds = bItems.map(n => n._internalRef).slice(0, 100);
             try {
                 const json = await fetchUpstreamB('/check/status', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ request_ids: reqIds })
                 });
 
@@ -1460,7 +1478,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
                                 actualUsd: targetItem.actualUsd || 0.015,
                                 number: targetItem.no_plus_number, message: msgText,
                                 ts, rate: targetItem.rate || adminRoutingConfig.defaultUserRate || 450
-                            });
+                            }, targetItem.country);
                             if (wasCredited) newFound++;
                         }
                     }
@@ -1469,14 +1487,29 @@ Authorization: Bearer YOUR_PARTNER_KEY
             } catch (err) {}
         }
 
-        // --- KLIK SERVICE -> TAMPILKAN RANGE DI SLOT RANGE POPULER ---
+        // --- KLIK SERVICE -> URUTKAN RANGE GACOR (≥10 KODE 5-DIGIT / 30 MNT) PALING AWAL + 🔥 ---
         function selectServiceTag(srvName) {
-            const entries = unifiedServiceMap[srvName] || [];
+            const entries = getSortedEntriesForService(srvName);
             selectedServiceName = srvName;
             if (entries.length > 0) setPresetRange(entries[0].range);
             renderActiveServiceTags();
             renderPresets();
             showToast(`🎯 Layanan ${srvName} dipilih (${entries.length} range tersedia)`);
+        }
+
+        function getSortedEntriesForService(srvName) {
+            const entries = [...(unifiedServiceMap[srvName] || [])];
+            // Sort: range yang gacor (count >= 10 dalam 30 mnt) paling awal, urut count terbesar ke terkecil!
+            entries.sort((a, b) => {
+                const countA = getGacorCountForRange(a.range);
+                const countB = getGacorCountForRange(b.range);
+                const hotA = countA >= 10 ? 1 : 0;
+                const hotB = countB >= 10 ? 1 : 0;
+                if (hotA !== hotB) return hotB - hotA;
+                if (countA !== countB) return countB - countA;
+                return 0;
+            });
+            return entries;
         }
 
         function clearSelectedService() {
@@ -1490,14 +1523,30 @@ Authorization: Bearer YOUR_PARTNER_KEY
             const currentVal = document.getElementById('range-input').value.trim().toUpperCase();
 
             if (selectedServiceName && unifiedServiceMap[selectedServiceName] && unifiedServiceMap[selectedServiceName].length > 0) {
-                const entries = unifiedServiceMap[selectedServiceName];
+                const entries = getSortedEntriesForService(selectedServiceName);
                 const chipsHtml = entries.map(e => {
+                    const gacorCount = getGacorCountForRange(e.range);
+                    const isHot = gacorCount >= 10;
                     const isCurrent = e.range.toUpperCase() === currentVal;
-                    const activeCls = isCurrent
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200';
-                    const titleAttr = e.info ? `title="${escapeHtml(e.info)}"` : '';
-                    return `<button onclick="setPresetRange('${escapeHtml(e.range)}')" ${titleAttr} class="px-2.5 py-1 border rounded-lg font-mono font-semibold transition ${activeCls}">${escapeHtml(e.range)}</button>`;
+
+                    let activeCls = '';
+                    if (isCurrent) {
+                        activeCls = isHot
+                            ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                            : 'bg-blue-600 text-white border-blue-600 shadow-sm';
+                    } else {
+                        activeCls = isHot
+                            ? 'bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-300 ring-1 ring-orange-200'
+                            : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200';
+                    }
+
+                    const firePrefix = isHot ? '🔥 ' : '';
+                    const titleParts = [];
+                    if (e.info) titleParts.push(e.info);
+                    if (isHot) titleParts.push(`Gacor: ${gacorCount} kode 5-digit dalam 30 menit terakhir`);
+                    const titleAttr = titleParts.length ? `title="${escapeHtml(titleParts.join(' • '))}"` : '';
+
+                    return `<button onclick="setPresetRange('${escapeHtml(e.range)}')" ${titleAttr} class="px-2.5 py-1 border rounded-lg font-mono font-semibold transition ${activeCls}">${firePrefix}${escapeHtml(e.range)}</button>`;
                 }).join('');
 
                 container.innerHTML = `
@@ -1508,25 +1557,52 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 return;
             }
 
-            const topFromRoutes = [];
-            for (const r of unifiedRoutes) {
-                if (r.range && !topFromRoutes.includes(r.range)) topFromRoutes.push(r.range);
-                if (topFromRoutes.length >= 5) break;
-            }
-            const defaultList = topFromRoutes.length > 0 ? topFromRoutes : ['22501XXX', '2347XXX', '393XXX', '855XXX', '447404XXX'];
+            // Default Range Populer: promosikan range yang sedang gacor 🔥 ke paling awal!
+            const hotRanges = Object.values(gacor5DigitStats)
+                .filter(s => s.count >= 10)
+                .sort((a, b) => b.count - a.count)
+                .map(s => s.rawRange);
 
-            container.innerHTML = `<span class="text-slate-400 font-medium">Range Populer:</span>` + defaultList.map(rng => {
+            const baseDefaults = [];
+            for (const r of unifiedRoutes) {
+                if (r.range && !baseDefaults.includes(r.range)) baseDefaults.push(r.range);
+                if (baseDefaults.length >= 6) break;
+            }
+            const fallbackDefaults = baseDefaults.length > 0 ? baseDefaults : ['22501XXX', '2347XXX', '393XXX', '855XXX', '447404XXX'];
+
+            const mergedList = [];
+            [...hotRanges, ...fallbackDefaults].forEach(rng => {
+                if (rng && !mergedList.includes(rng)) mergedList.push(rng);
+            });
+
+            container.innerHTML = `<span class="text-slate-400 font-medium">Range Populer:</span>` + mergedList.slice(0, 6).map(rng => {
+                const gacorCount = getGacorCountForRange(rng);
+                const isHot = gacorCount >= 10;
                 const isCurrent = rng.toUpperCase() === currentVal;
-                const cls = isCurrent
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : 'bg-slate-100 hover:bg-blue-50 hover:text-blue-600 border-slate-200 text-slate-700';
-                return `<button onclick="setPresetRange('${escapeHtml(rng)}')" class="px-2.5 py-1 border rounded-lg font-mono transition ${cls}">${escapeHtml(rng)}</button>`;
+
+                let cls = '';
+                if (isCurrent) {
+                    cls = isHot ? 'bg-orange-600 text-white border-orange-600' : 'bg-blue-600 text-white border-blue-600';
+                } else {
+                    cls = isHot
+                        ? 'bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-300 font-semibold'
+                        : 'bg-slate-100 hover:bg-blue-50 hover:text-blue-600 border-slate-200 text-slate-700';
+                }
+                const firePrefix = isHot ? '🔥 ' : '';
+                const titleAttr = isHot ? `title="Gacor: ${gacorCount} kode 5-digit dalam 30 menit terakhir"` : '';
+                return `<button onclick="setPresetRange('${escapeHtml(rng)}')" ${titleAttr} class="px-2.5 py-1 border rounded-lg font-mono transition ${cls}">${firePrefix}${escapeHtml(rng)}</button>`;
             }).join('');
         }
 
         function renderActiveServiceTags() {
             const container = document.getElementById('range-services-tags');
-            const serviceNames = Object.keys(unifiedServiceMap).sort((a, b) => unifiedServiceMap[b].length - unifiedServiceMap[a].length);
+            const serviceNames = Object.keys(unifiedServiceMap).sort((a, b) => {
+                // Service yang punya range gacor 🔥 naik lebih dulu
+                const aHot = unifiedServiceMap[a].some(e => getGacorCountForRange(e.range) >= 10) ? 1 : 0;
+                const bHot = unifiedServiceMap[b].some(e => getGacorCountForRange(e.range) >= 10) ? 1 : 0;
+                if (aHot !== bHot) return bHot - aHot;
+                return unifiedServiceMap[b].length - unifiedServiceMap[a].length;
+            });
 
             if (serviceNames.length === 0) {
                 container.innerHTML = `<span class="text-xs text-slate-400">Belum ada layanan aktif terdeteksi.</span>`;
@@ -1536,12 +1612,15 @@ Authorization: Bearer YOUR_PARTNER_KEY
             container.innerHTML = '';
             serviceNames.forEach(srvName => {
                 const entries = unifiedServiceMap[srvName];
+                const hasHot = entries.some(e => getGacorCountForRange(e.range) >= 10);
                 const isSelected = selectedServiceName === srvName;
                 const btn = document.createElement('button');
                 btn.className = isSelected
                     ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white border border-blue-600 shadow-sm transition'
-                    : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
-                btn.textContent = `${srvName} (${entries.length})`;
+                    : (hasHot
+                        ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-300 hover:bg-orange-100 transition'
+                        : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition');
+                btn.textContent = `${hasHot ? '🔥 ' : ''}${srvName} (${entries.length})`;
                 btn.onclick = () => selectServiceTag(srvName);
                 container.appendChild(btn);
             });
@@ -1570,6 +1649,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             filtered.slice(0, 60).forEach(r => {
                 const rule = getAdminRuleForRange(r.range);
                 const rateRp = (rule && rule.userRp > 0) ? Number(rule.userRp) : Number(adminRoutingConfig.defaultUserRate || 450);
+                const isHot = getGacorCountForRange(r.range) >= 10;
 
                 const srvsHtml = (r.services || []).length > 0
                     ? `<div class="flex flex-wrap gap-1 mt-1.5">${r.services.slice(0, 5).map(s => `<span class="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded text-[10px] font-semibold">${escapeHtml(s)}</span>`).join('')}${r.services.length > 5 ? `<span class="text-[10px] text-slate-400">+${r.services.length - 5}</span>` : ''}</div>`
@@ -1583,14 +1663,14 @@ Authorization: Bearer YOUR_PARTNER_KEY
                             ${srvsHtml}
                         </div>
                         <button onclick="setPresetRange('${escapeHtml(r.range)}'); setInputMode('range');" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-mono text-xs font-bold shrink-0">
-                            ${escapeHtml(r.range)}
+                            ${isHot ? '🔥 ' : ''}${escapeHtml(r.range)}
                         </button>
                     </div>
                 `;
             });
         }
 
-        // --- CONSOLE GABUNGAN ---
+        // --- CONSOLE GABUNGAN (UPSTREAM + FIRESTORE GLOBAL_CONSOLE) ---
         async function fetchUnifiedConsole(manual = false) {
             const tasks = [];
             if (adminRoutingConfig.enable2oo9) {
@@ -1606,42 +1686,58 @@ Authorization: Bearer YOUR_PARTNER_KEY
             } else { rawB_radar = []; }
 
             await Promise.allSettled(tasks);
+            mergeAndRenderConsole();
 
+            const syncEl = document.getElementById('console-last-sync');
+            if (syncEl) syncEl.textContent = `Update: ${formatTime(Date.now())}`;
+            if (manual) showToast(`🔄 Console diperbarui (${unifiedConsoleHits.length} hits).`);
+        }
+
+        function mergeAndRenderConsole() {
             const combined = [];
             const dedupeSet = new Set();
 
-            rawA_console.forEach(h => {
-                const rng = h.range || '-';
-                if (isRangeDisabledByAdmin(rng)) return;
-                const label = h.sid || 'SMS';
-                const msg = h.message || '';
-                const sig = `A|${rng}|${label}|${msg}|${h.time || ''}`;
+            const pushHit = (ts, label, range, message) => {
+                if (!range || isRangeDisabledByAdmin(range)) return;
+                const bucket5s = Math.floor(ts / 5000);
+                const sig = `${normalizeRangeKey(range)}|${String(message).trim()}|${bucket5s}`;
                 if (dedupeSet.has(sig)) return;
                 dedupeSet.add(sig);
-                combined.push({ ts: resolveHitTimestamp(h, sig), label, range: rng, message: msg });
+                combined.push({ ts, label, range: String(range).toUpperCase(), message: String(message || '') });
+            };
+
+            // 1. Dari Firestore global_console (SMS user yang mungkin tidak muncul di server asli)
+            rawFS_console.forEach(h => {
+                pushHit(resolveHitTimestamp(h, `FS_${h.id}`), h.label || 'SMS', h.range || '-', h.message || '');
             });
 
-            rawB_radar.forEach((h, idx) => {
-                const rng = h.range || h.prefix || h.number_range || h.rid || '-';
-                if (isRangeDisabledByAdmin(rng)) return;
-                const label = h.sid || h.service || h.service_name || h.app || h.sender ||
-                    (h.country ? `${h.country}${h.operator ? ' (' + h.operator + ')' : ''}` : 'SMS');
-                const msg = h.message || h.masked_message || h.text || h.sms || h.body || h.content || h.otp || '';
-                const sig = `B|${rng}|${label}|${msg}|${h.id || h.sms_id || h.created_at || h.time || idx}`;
-                if (dedupeSet.has(sig)) return;
-                dedupeSet.add(sig);
-                combined.push({ ts: resolveHitTimestamp(h, sig), label, range: rng, message: msg });
-            });
+            // 2. Dari Upstream A
+            if (adminRoutingConfig.enable2oo9) {
+                rawA_console.forEach((h, i) => {
+                    pushHit(resolveHitTimestamp(h, `A_${h.range}_${h.time || i}`), h.sid || 'SMS', h.range || '-', h.message || '');
+                });
+            }
+
+            // 3. Dari Upstream B
+            if (adminRoutingConfig.enableMk) {
+                rawB_radar.forEach((h, i) => {
+                    const rng = h.range || h.prefix || h.number_range || h.rid || '-';
+                    const label = h.sid || h.service || h.service_name || h.app || h.sender ||
+                        (h.country ? `${h.country}${h.operator ? ' (' + h.operator + ')' : ''}` : 'SMS');
+                    const msg = h.message || h.masked_message || h.text || h.sms || h.body || h.content || h.otp || '';
+                    pushHit(resolveHitTimestamp(h, `B_${rng}_${h.id || h.sms_id || h.created_at || i}`), label, rng, msg);
+                });
+            }
 
             combined.sort((a, b) => b.ts - a.ts);
             unifiedConsoleHits = combined;
 
-            const syncEl = document.getElementById('console-last-sync');
-            if (syncEl) syncEl.textContent = `Update: ${formatTime(Date.now())}`;
-
+            // Hitung ulang gacor 5 digit (30 menit terakhir) setiap ada update console!
+            computeGacor5DigitStats();
             rebuildUnifiedIndex();
+            renderActiveServiceTags();
+            renderPresets();
             renderUnifiedConsole();
-            if (manual) showToast(`🔄 Console diperbarui (${combined.length} hits).`);
         }
 
         function renderUnifiedConsole() {
@@ -1658,12 +1754,13 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 return;
             }
             tbody.innerHTML = '';
-            filtered.slice(0, 75).forEach(hit => {
+            filtered.slice(0, 80).forEach(hit => {
+                const isHot = getGacorCountForRange(hit.range) >= 10;
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">${formatTime(hit.ts)}</td>
                         <td class="py-3 px-4 font-bold text-slate-800 text-xs">${escapeHtml(hit.label)}</td>
-                        <td class="py-3 px-4"><span class="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 font-mono text-xs font-bold rounded">${escapeHtml(hit.range)}</span></td>
+                        <td class="py-3 px-4"><span class="px-2 py-1 ${isHot ? 'bg-orange-50 text-orange-700 border-orange-300' : 'bg-blue-50 text-blue-700 border-blue-200'} border font-mono text-xs font-bold rounded">${isHot ? '🔥 ' : ''}${escapeHtml(hit.range)}</span></td>
                         <td class="py-3 px-4 font-mono text-xs text-slate-600 break-words max-w-md">${escapeHtml(hit.message)}</td>
                         <td class="py-3 px-4 text-right"><button onclick="useRangeFromConsole('${escapeHtml(hit.range)}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg whitespace-nowrap">Pakai Range</button></td>
                     </tr>`;
@@ -1757,9 +1854,7 @@ Authorization: Bearer YOUR_PARTNER_KEY
             try {
                 await deleteDoc(doc(db, 'users', currentUser.uid, 'allocations', docId));
                 showToast('🗑️ Nomor dihapus dari daftar aktif.');
-            } catch (err) {
-                showToast('❌ Gagal menghapus: ' + err.message);
-            }
+            } catch (err) { showToast('❌ Gagal menghapus: ' + err.message); }
         }
 
         function renderSuccessOtpHistory() {
@@ -1798,11 +1893,8 @@ Authorization: Bearer YOUR_PARTNER_KEY
                 });
                 document.getElementById('wd-account').value = '';
                 showToast(`💸 Penarikan ${formatRp(amt)} ke ${acc} berhasil diajukan!`);
-            } catch (err) {
-                showToast(`❌ ${err.message}`);
-            } finally {
-                btn.disabled = false; btn.textContent = 'Ajukan Penarikan Dana';
-            }
+            } catch (err) { showToast(`❌ ${err.message}`); }
+            finally { btn.disabled = false; btn.textContent = 'Ajukan Penarikan Dana'; }
         }
 
         function renderWithdrawHistory() {
@@ -1822,10 +1914,19 @@ Authorization: Bearer YOUR_PARTNER_KEY
 
         function startAutoPoll() {
             if (pollTimer) clearInterval(pollTimer);
+            let tick = 0;
             pollTimer = setInterval(() => {
-                if (currentUser && document.getElementById('sync-toggle').checked) {
-                    checkAllOtpsNow(false);
-                    if (currentTab === 'console') fetchUnifiedConsole(false);
+                if (!currentUser || !document.getElementById('sync-toggle').checked) return;
+                tick++;
+                checkAllOtpsNow(false);
+                // Refresh console setiap 5s saat di tab console, atau setiap 15s di background agar emoji 🔥 gacor update otomatis!
+                if (currentTab === 'console' || tick % 3 === 0) {
+                    fetchUnifiedConsole(false);
+                } else {
+                    // Tetap hitung ulang batas 30 menit agar emoji 🔥 otomatis hilang tepat setelah 30 menit
+                    computeGacor5DigitStats();
+                    renderActiveServiceTags();
+                    renderPresets();
                 }
             }, 5000);
         }
@@ -1855,7 +1956,9 @@ Authorization: Bearer YOUR_PARTNER_KEY
             Object.entries(unifiedServiceMap).forEach(([srvName, entries]) => {
                 entries.forEach(e => list.push({ label: `${srvName}${e.info ? ' (' + e.info + ')' : ''}`, range: e.range }));
             });
-            unifiedRoutes.forEach(r => list.push({ label: `${r.country} (${r.operator})`, range: r.range }));
+            unifiedRoutes.forEach(r => {
+                list.push({ label: `${r.country} (${r.operator})`, range: r.range });
+            });
 
             const seen = new Set();
             const uniqueList = list.filter(item => {
@@ -1866,10 +1969,11 @@ Authorization: Bearer YOUR_PARTNER_KEY
             });
 
             uniqueList.slice(0, 12).forEach(item => {
+                const isHot = getGacorCountForRange(item.range) >= 10;
                 const btn = document.createElement('button');
                 btn.className = 'flex items-center justify-between p-2.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs transition text-left';
                 btn.onclick = () => { setPresetRange(item.range); setInputMode('range'); };
-                btn.innerHTML = `<div class="truncate pr-2"><div class="font-semibold text-slate-800 truncate">${escapeHtml(item.label)}</div><div class="font-mono text-slate-500">${escapeHtml(item.range)}</div></div><span class="text-blue-600 font-bold shrink-0">Pilih →</span>`;
+                btn.innerHTML = `<div class="truncate pr-2"><div class="font-semibold text-slate-800 truncate">${escapeHtml(item.label)}</div><div class="font-mono text-slate-500">${isHot ? '🔥 ' : ''}${escapeHtml(item.range)}</div></div><span class="text-blue-600 font-bold shrink-0">Pilih →</span>`;
                 container.appendChild(btn);
             });
         }
